@@ -10,10 +10,10 @@ export const PROJECTS = [
     id: 'seerlens',
     name: 'Seerlens',
     tagline: 'local devtools for AI calls',
-    status: { label: 'v1.6', tone: 'teal' },
+    status: { label: 'v1.7', tone: 'teal' },
     featured: true,
     description:
-      "Diff your AI calls locally, see what they really cost, and fail CI when quality or cost regresses. Built it because a prompt tweak can quietly make answers worse and nothing in a stack trace will tell you. Pick two runs and the steps line up side by side, with what changed in the prompt, tool calls, model, tokens and cost. Cost counts cached and reasoning tokens, and seerlens eval fails the build on a score drop or a cost jump over the baseline. Takes OpenTelemetry spans from any language, with SDKs for Python, JS and .NET; the collector itself is ASP.NET Core and SQLite. About 3,200 downloads across its NuGet packages, plus 1,300 a year on npm.",
+      "Diff your AI calls locally, see what they really cost, and fail CI when quality or cost regresses. Built it because a prompt tweak can quietly make answers worse and nothing in a stack trace will tell you. Pick two runs and the steps line up side by side, with what changed in the prompt, tool calls, model, tokens and cost. Cost counts cached and reasoning tokens, and seerlens eval fails the build on a score drop or a cost jump over the baseline. Since 1.7 Claude Code sessions show up too, each prompt with its model calls, tool calls, tokens and cost, so two sessions on the same task can be diffed. Takes OpenTelemetry spans from any language, with SDKs for Python, JS and .NET; the collector itself is ASP.NET Core and SQLite, and uvx seerlens or the Docker image runs it with nothing to install. About 3,800 downloads across its NuGet packages, plus 1,600 a year on npm.",
     tags: ['OpenTelemetry', 'run diff', 'evals', 'LLM cost', 'ASP.NET Core'],
     links: {
       source: 'https://github.com/eladser/seerlens',
@@ -34,7 +34,7 @@ export const PROJECTS = [
     status: { label: 'On Homebrew', tone: 'emerald' },
     featured: true,
     description:
-      "htop for whatever local model server you're running: Ollama, llama.cpp, LM Studio, vLLM, llama-swap, Lemonade, SGLang. Built it because Ollama is supposed to evict idle models and usually does, but every so often ollama ps shows something that expired ten minutes ago still parked on 8 GB. Shows loaded models and their VRAM, the GPU, and live requests with tok/s in one terminal window; a pass-through proxy reads the per-request numbers off the wire, and -idle-unload 15m clears the stragglers. Since 1.6 it also says why a model is slow (spilled to CPU, context full, requests queueing), and mtop --demo runs it with no model server. 1,064 binaries downloaded direct, plus Homebrew, Scoop and winget installs that GitHub doesn't count.",
+      "htop for whatever local model server you're running: Ollama, llama.cpp, LM Studio, vLLM, llama-swap, Lemonade, SGLang. Built it because Ollama is supposed to evict idle models and usually does, but every so often ollama ps shows something that expired ten minutes ago still parked on 8 GB. Shows loaded models and their VRAM, the GPU, and live requests with tok/s in one terminal window; a pass-through proxy reads the per-request numbers off the wire, and -idle-unload 15m clears the stragglers. Since 1.6 it also says why a model is slow (spilled to CPU, context full, requests queueing), since 1.7 how much context still fits on the GPU for each Ollama model, and mtop --demo runs it with no model server. 1,405 binaries downloaded direct, plus Homebrew, Scoop and winget installs that GitHub doesn't count.",
     tags: ['Go', 'TUI', 'Ollama', 'local LLMs'],
     links: {
       source: 'https://github.com/eladser/mtop',
@@ -80,10 +80,10 @@ export const PROJECTS = [
     id: 'debug-dashboard',
     name: 'Debug Dashboard',
     tagline: 'Telescope-style debug panel for .NET',
-    status: { label: 'v2.5', tone: 'purple' },
+    status: { label: 'v2.7', tone: 'purple' },
     description:
-      "Started as a way to stop sprinkling Console.WriteLine everywhere. It's a Telescope-style panel for ASP.NET Core now: every request with the EF Core queries and outgoing HTTP calls it made, plus logs, exceptions and dumped objects, at /_debug. Since 2.5 each request opens on a timeline of its queries, calls and logs, with N+1 and slow queries highlighted, and Replay resends it, edited or not, and compares the two. Stores to a local LiteDB file and the whole UI ships as one offline page inside the package. It's also the hub of a small suite: sibling packages catch outbound mail at /_mailbox, toggle feature flags at /_flags, inspect background jobs at /_jobs and show process vitals at /_vitals, with one sidebar to move between them. The MCP server reads those too, so an agent can see the flags, jobs, vitals and mail. 1,089 downloads on NuGet and my most-starred repo.",
-    tags: ['C#', '.NET', 'EF Core', 'LiteDB'],
+      "Started as a way to stop sprinkling Console.WriteLine everywhere. It's a Telescope-style panel for ASP.NET Core now: every request with its SQL (EF Core, and since 2.6 Dapper and plain ADO.NET on SQL Server, Postgres and MySQL) and the outgoing HTTP calls it made, plus logs, exceptions and dumped objects, at /_debug. Since 2.5 each request opens on a timeline of its queries, calls and logs, with N+1 and slow queries highlighted, and Replay resends it, edited or not, and compares the two. Stores to a local LiteDB file and the whole UI ships as one offline page inside the package. It's also the hub of a small suite: sibling packages catch outbound mail at /_mailbox, toggle feature flags at /_flags, inspect background jobs at /_jobs and show process vitals at /_vitals, with one sidebar to move between them. The MCP server reads those too, so an agent can see the flags, jobs, vitals and mail, and an Aspire package links it from the Aspire dashboard. 1,374 downloads on NuGet and my most-starred repo.",
+    tags: ['C#', '.NET', 'EF Core', 'Dapper', 'LiteDB'],
     links: {
       source: 'https://github.com/eladser/AspNetDebugDashboard',
       nuget: 'https://www.nuget.org/packages/AspNetDebugDashboard',
