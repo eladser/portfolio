@@ -152,7 +152,7 @@
         "priceCurrency": "USD"
       },
       "operatingSystem": "Windows, Linux, macOS",
-      "description": "Laravel-Telescope-style debug panel for ASP.NET Core. Two lines of setup and /_debug shows every request with the EF Core queries and outgoing HTTP calls it made, plus logs, exceptions and dumps. A per-request timeline puts them on one time axis with N+1 and slow queries highlighted, and Replay resends a captured request and compares it with the original. Stores to a local LiteDB file; the UI ships inside the package as one offline page. Runs on .NET 8 to 11.",
+      "description": "Laravel-Telescope-style debug panel for ASP.NET Core. Two lines of setup and /_debug shows every request with its SQL (EF Core, Dapper or plain ADO.NET) and the outgoing HTTP calls it made, plus logs, exceptions and dumps. A per-request timeline puts them on one time axis with N+1 and slow queries highlighted, and Replay resends a captured request and compares it with the original. Stores to a local LiteDB file; the UI ships inside the package as one offline page. Runs on .NET 8 to 11.",
       "author": {
         "@type": "Person",
         "name": "Elad Sertshuk"
@@ -208,7 +208,7 @@
           "name": "What is the Debug Dashboard project?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A Laravel-Telescope-style debug panel for ASP.NET Core. Two lines of setup and /_debug shows every request together with the EF Core queries and outgoing HTTP calls it made, plus logs, exceptions and dumps. Each request has a timeline that puts all of that on one time axis and highlights N+1 and slow queries, and Replay resends a captured request and compares it with the original. Everything is stored in a local LiteDB file so nothing leaves the machine."
+            "text": "A Laravel-Telescope-style debug panel for ASP.NET Core. Two lines of setup and /_debug shows every request together with its SQL (EF Core, Dapper or plain ADO.NET) and the outgoing HTTP calls it made, plus logs, exceptions and dumps. Each request has a timeline that puts all of that on one time axis and highlights N+1 and slow queries, and Replay resends a captured request and compares it with the original. Everything is stored in a local LiteDB file so nothing leaves the machine."
           }
         },
         {

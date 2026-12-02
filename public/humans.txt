@@ -6,7 +6,7 @@ LinkedIn: linkedin.com/in/eladser
 Location: Israel
 
 /* SITE */
-Last update: 2026/11/17
+Last update: 2026/12/02
 Standards: HTML5, CSS3, ECMAScript 2020
 Components: React, Vite, Tailwind CSS
 Fonts: Inter, JetBrains Mono, Clash Display
