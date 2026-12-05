@@ -62,14 +62,14 @@ function poseFor(index, p) {
   return { o: 1 - t, x: -t * X_DRIFT, ry: 2.4 - t * (RY_TRAVEL + 2.4), rx: t * RX_TUMBLE, s: 1.045 + (SCALE_EXIT - 1.045) * t };
 }
 
-export function CareerArtifact2D({ index, src, alt, progress, onLoad }) {
+export function CareerArtifact2D({ index, src, alt, progress, lift = 0, onLoad }) {
   const pose = poseFor(index, progress);
   if (!pose || pose.o <= 0.01) return null;
 
   const cls = 'h-[34vh] sm:h-[86vh] max-h-[300px] sm:max-h-[760px] w-auto select-none';
   const poseStyle = {
     opacity: pose.o,
-    transform: `translate3d(${pose.x}vw, 0, 0) rotateY(${pose.ry}deg) rotateX(${pose.rx}deg) scale(${pose.s})`,
+    transform: `translate3d(${pose.x}vw, ${-lift * 17}vh, 0) rotateY(${pose.ry}deg) rotateX(${pose.rx}deg) scale(${pose.s * (1 + lift * 0.25)})`,
     // Feather the square frame into the page so no image edge is visible
     maskImage: 'radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 92%)',
     WebkitMaskImage: 'radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 92%)',
