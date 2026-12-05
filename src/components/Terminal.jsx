@@ -241,7 +241,7 @@ Status: ☕ Ready for coffee and code!
       {/* Terminal Body */}
       <div
         ref={terminalRef}
-        className={`p-4 h-[500px] overflow-y-auto ${isDark ? 'text-green-400' : 'text-green-700'}`}
+        className={`p-4 min-h-[200px] max-h-[500px] overflow-y-auto ${isDark ? 'text-green-400' : 'text-green-700'}`}
         style={{
           scrollbarWidth: 'thin',
           scrollbarColor: isDark ? '#ffffff20 transparent' : '#00000020 transparent',
