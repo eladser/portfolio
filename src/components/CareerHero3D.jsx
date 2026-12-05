@@ -150,13 +150,6 @@ export function CareerHero3D({ scroller, onNext }) {
         <BridgeCaption progress={progress} />
         <FuturePrompt progress={progress} onNext={onNext} />
 
-        {/* Scroll hint, fades out after a bit of scroll */}
-        <div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 font-mono text-[10px] text-white/40 tracking-[0.3em] uppercase pointer-events-none"
-          style={{ opacity: Math.max(0, 1 - progress * 6) }}
-        >
-          scroll ↓
-        </div>
       </div>
     </section>
     </div>
