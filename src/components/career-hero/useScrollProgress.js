@@ -44,6 +44,8 @@ export function useScrollProgress(ref, { distance = 2400, scroller } = {}) {
           snapTo: (v) => {
             if (v > 0.30 && v < 0.50) return v < 0.40 ? 0.30 : 0.50;
             if (v > 0.65 && v < 0.85) return v < 0.75 ? 0.65 : 0.85;
+            // WEM + HUD both half-faded, FuturePrompt not in yet — don't rest in the murk
+            if (v > 0.88 && v < 0.99) return v < 0.935 ? 0.88 : 0.99;
             return v;
           },
           duration: { min: 0.25, max: 0.7 },

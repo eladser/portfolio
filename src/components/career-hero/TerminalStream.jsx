@@ -47,9 +47,12 @@ export function TerminalStream({ chapters, progress }) {
   const fade = tailFade * (1 - bridgeBell(progress));
 
   return (
+    // Fixed box, text anchored top-left so typing grows downward into empty space.
+    // Bottom-anchored growth pushed every line up per newline — this one element
+    // was the page's entire CLS (0.129 across a chapter).
     <div
-      className="hidden lg:block absolute bottom-10 right-10 max-w-lg font-mono text-xs leading-relaxed text-white/75 pointer-events-none select-none whitespace-pre"
-      style={{ minHeight: '6rem', opacity: fade }}
+      className="hidden lg:block absolute bottom-10 right-10 w-[32rem] h-[120px] font-mono text-xs leading-relaxed text-white/75 pointer-events-none select-none whitespace-pre"
+      style={{ opacity: fade }}
     >
       <span className="text-[#4ECDC4]/70">{'>'} </span>
       <span>{shown}</span>
