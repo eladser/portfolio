@@ -1,6 +1,9 @@
 // Depth-parallax layer for one hero artifact. Replaces the flat <img> with a
 // WebGL2 quad that offsets UVs by a DA3 depth map (white = near), so the still
-// answers the pointer and the scrub with real parallax. The CSS pose transforms
+// answers the pointer and the scrub with real parallax. On top of that, one
+// fragment pass adds a slow depth-weighted light sweep and perspective-maps
+// live telemetry (drawn to a small 2d canvas at ~10Hz) onto the machine's
+// screens — quads and painters live in heroScreens.js. The CSS pose transforms
 // and the radial mask feathering stay on the element exactly like the <img>.
 
 import { useEffect, useRef } from 'react';
@@ -24,21 +27,72 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
+// invBilinear is iq's quad-interior solver: which (u,v) of an arbitrary quad
+// this fragment sits in. Good enough vs a true homography for gently-skewed
+// product-shot screens.
 const FRAG = `#version 300 es
 precision mediump float;
 uniform sampler2D uColor;
 uniform sampler2D uDepth;
+uniform sampler2D uTelem;
 uniform vec2 uShift;
+uniform float uTime;
+uniform int uQuadN;
+uniform vec2 uQuads[12];
 in vec2 vUv;
 out vec4 outColor;
+
+float cro(vec2 a, vec2 b) { return a.x * b.y - a.y * b.x; }
+vec2 invBilinear(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d) {
+  vec2 e = b - a, f = d - a, g = a - b + c - d, h = p - a;
+  float k2 = cro(g, f);
+  float k1 = cro(e, f) + cro(h, g);
+  float k0 = cro(h, e);
+  if (abs(k2) < 0.001) {
+    return vec2((h.x * k1 + f.x * k0) / (e.x * k1 - g.x * k0), -k0 / k1);
+  }
+  float w = k1 * k1 - 4.0 * k0 * k2;
+  if (w < 0.0) return vec2(-1.0);
+  w = sqrt(w);
+  float ik2 = 0.5 / k2;
+  float v = (-k1 - w) * ik2;
+  float u = (h.x - f.x * v) / (e.x + g.x * v);
+  if (v < 0.0 || v > 1.0 || u < 0.0 || u > 1.0) {
+    v = (-k1 + w) * ik2;
+    u = (h.x - f.x * v) / (e.x + g.x * v);
+  }
+  return vec2(u, v);
+}
+
 void main() {
-  float d = texture(uDepth, vUv).r;
-  outColor = texture(uColor, vUv + uShift * (d - 0.5));
+  float dep = texture(uDepth, vUv).r;
+  vec2 uv = vUv + uShift * (dep - 0.5);
+  vec4 col = texture(uColor, uv);
+  // y-down image space, so quad corners can be given as measured in pixels
+  vec2 pimg = vec2(uv.x, 1.0 - uv.y);
+  // slow specular sweep; near surfaces catch more of it
+  float band = dot(pimg, normalize(vec2(0.85, 0.4)));
+  float sw = exp(-pow((band - fract(uTime * 0.09) * 1.8 + 0.4) / 0.10, 2.0));
+  col.rgb += sw * (0.25 + 0.75 * dep) * 0.06;
+  for (int i = 0; i < 3; i++) {
+    if (i >= uQuadN) break;
+    vec2 st = invBilinear(pimg, uQuads[i * 4], uQuads[i * 4 + 1], uQuads[i * 4 + 2], uQuads[i * 4 + 3]);
+    if (st.x > 0.0 && st.x < 1.0 && st.y > 0.0 && st.y < 1.0) {
+      vec2 tuv = vec2((st.x + float(i)) / float(uQuadN), st.y);
+      vec3 telem = texture(uTelem, tuv).rgb;
+      float edge = smoothstep(0.0, 0.03, st.x) * smoothstep(1.0, 0.97, st.x)
+                 * smoothstep(0.0, 0.03, st.y) * smoothstep(1.0, 0.97, st.y);
+      float scan = 0.92 + 0.08 * sin(st.y * 240.0);
+      col.rgb = mix(col.rgb, telem * scan, 0.88 * edge);
+      col.rgb += telem * 0.25 * edge;
+    }
+  }
+  outColor = col;
 }`;
 
 const AMP = 0.022; // max UV shift is AMP * 0.5 ≈ 1.1% of width — keep under the inpainting threshold
 
-export function DepthCanvas({ src, depthSrc, progress, onLoad, className, style }) {
+export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, className, style }) {
   const canvasRef = useRef(null);
   const progressRef = useRef(progress);
   progressRef.current = progress;
@@ -67,7 +121,9 @@ export function DepthCanvas({ src, depthSrc, progress, onLoad, className, style 
     gl.useProgram(prog);
     gl.uniform1i(gl.getUniformLocation(prog, 'uColor'), 0);
     gl.uniform1i(gl.getUniformLocation(prog, 'uDepth'), 1);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTelem'), 2);
     const shiftLoc = gl.getUniformLocation(prog, 'uShift');
+    const timeLoc = gl.getUniformLocation(prog, 'uTime');
 
     let dead = false;
     let raf = 0;
@@ -78,16 +134,35 @@ export function DepthCanvas({ src, depthSrc, progress, onLoad, className, style 
       ptr.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
 
-    const tex = (unit, img) => {
-      const t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    const texParams = () => {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     };
+    const tex = (unit, img) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      texParams();
+    };
+
+    // Telemetry atlas: one 256px region per screen, redrawn + uploaded at ~10Hz
+    let atlas = null;
+    let actx = null;
+    let lastUp = 0;
+    if (screens) {
+      const n = screens.quads.length / 4;
+      atlas = document.createElement('canvas');
+      atlas.width = 256 * n;
+      atlas.height = 256;
+      actx = atlas.getContext('2d');
+      gl.uniform1i(gl.getUniformLocation(prog, 'uQuadN'), n);
+      gl.uniform2fv(gl.getUniformLocation(prog, 'uQuads'), new Float32Array(screens.quads.flat().map((v) => v / 1400)));
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      texParams();
+    }
 
     Promise.all([loadBitmap(src), loadBitmap(depthSrc)]).then(([img, dep]) => {
       if (dead) return;
@@ -97,6 +172,7 @@ export function DepthCanvas({ src, depthSrc, progress, onLoad, className, style 
       window.addEventListener('pointermove', onMove);
 
       const loop = () => {
+        const now = performance.now();
         const p = progressRef.current;
         // Pointer leads; a small scrub-tied drift keeps the parallax alive
         // on touch devices and during pure keyboard/wheel scrolling.
@@ -105,6 +181,13 @@ export function DepthCanvas({ src, depthSrc, progress, onLoad, className, style 
         cur.x += (tx - cur.x) * 0.08;
         cur.y += (ty - cur.y) * 0.08;
         gl.uniform2f(shiftLoc, -cur.x * AMP, cur.y * AMP);
+        gl.uniform1f(timeLoc, (now / 1000) % 3600);
+        if (screens && now - lastUp > 100) {
+          lastUp = now;
+          screens.draw(actx, now / 1000);
+          gl.activeTexture(gl.TEXTURE2);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         raf = requestAnimationFrame(loop);
       };
@@ -120,7 +203,7 @@ export function DepthCanvas({ src, depthSrc, progress, onLoad, className, style 
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
     };
-  }, [src, depthSrc]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [src, depthSrc, screens]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <canvas
