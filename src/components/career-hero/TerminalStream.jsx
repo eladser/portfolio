@@ -4,9 +4,18 @@
 import { useEffect, useState, useMemo } from 'react';
 
 function activeIndex(p) {
-  if (p < 0.42) return 0;
+  // Switch at the bridge midpoints, while the stream is faded out (see below)
+  if (p < 0.40) return 0;
   if (p < 0.75) return 1;
   return 2;
+}
+
+// Bell over the two bridge windows — the stream clears out so the caption owns the
+// beat (they used to collide: caption max-w-2xl centered vs stream max-w-lg right).
+function bridgeBell(p) {
+  if (p >= 0.30 && p <= 0.50) return Math.sin(((p - 0.30) / 0.20) * Math.PI);
+  if (p >= 0.65 && p <= 0.85) return Math.sin(((p - 0.65) / 0.20) * Math.PI);
+  return 0;
 }
 
 export function TerminalStream({ chapters, progress }) {
@@ -35,11 +44,12 @@ export function TerminalStream({ chapters, progress }) {
 
   // Tail fade: clear out for the FuturePrompt at the end of the hero
   const tailFade = progress > 0.90 ? Math.max(0, 1 - (progress - 0.90) / 0.05) : 1;
+  const fade = tailFade * (1 - bridgeBell(progress));
 
   return (
     <div
       className="hidden lg:block absolute bottom-10 right-10 max-w-lg font-mono text-xs leading-relaxed text-white/75 pointer-events-none select-none whitespace-pre"
-      style={{ minHeight: '6rem', opacity: tailFade }}
+      style={{ minHeight: '6rem', opacity: fade }}
     >
       <span className="text-[#4ECDC4]/70">{'>'} </span>
       <span>{shown}</span>

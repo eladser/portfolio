@@ -28,7 +28,12 @@ function poseFor(index, p) {
     return { o: 1 - t, x: -t * X_DRIFT * 0.5, ry: -t * RY_TRAVEL * 0.4, rx: t * RX_TUMBLE * 0.4, s: 1 + (SCALE_EXIT - 1) * t * 0.4 };
   }
 
-  if (p >= w.ss && p <= w.se) return { o: 1, x: 0, ry: 0, rx: 0, s: 1 };
+  // Settled: never fully still. A slow push-in + sub-degree yaw keeps the scrub alive
+  // between handoffs — total standstill was what made wheel steps feel like jams.
+  if (p >= w.ss && p <= w.se) {
+    const dt = (w.se - w.ss) === 0 ? 0 : (p - w.ss) / (w.se - w.ss);
+    return { o: 1, x: 0, ry: dt * 2.4, rx: 0, s: 1 + dt * 0.045 };
+  }
 
   // Entering: rise out of depth from the right
   if (p < w.ss) {
@@ -37,9 +42,10 @@ function poseFor(index, p) {
     return { o: t, x: k * X_DRIFT, ry: k * RY_TRAVEL, rx: -k * RX_TUMBLE, s: SCALE_FROM + (1 - SCALE_FROM) * t };
   }
 
-  // Exiting: dolly toward the camera, growing and fading
+  // Exiting: dolly toward the camera, growing and fading. Starts from the settled
+  // drift's end pose (ry 2.4, s 1.045) so the handoff has no pose jump.
   const t = (w.ee - w.se) === 0 ? 1 : smoothstep((p - w.se) / (w.ee - w.se));
-  return { o: 1 - t, x: -t * X_DRIFT, ry: -t * RY_TRAVEL, rx: t * RX_TUMBLE, s: 1 + (SCALE_EXIT - 1) * t };
+  return { o: 1 - t, x: -t * X_DRIFT, ry: 2.4 - t * (RY_TRAVEL + 2.4), rx: t * RX_TUMBLE, s: 1.045 + (SCALE_EXIT - 1.045) * t };
 }
 
 export function CareerArtifact2D({ index, src, alt, progress, onLoad }) {
