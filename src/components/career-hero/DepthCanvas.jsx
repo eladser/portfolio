@@ -2,7 +2,7 @@
 // WebGL2 quad that offsets UVs by a DA3 depth map (white = near), so the still
 // answers the pointer and the scrub with real parallax. On top of that, one
 // fragment pass adds a slow depth-weighted light sweep and perspective-maps
-// live telemetry (drawn to a small 2d canvas at ~10Hz) onto the machine's
+// live telemetry (redrawn to a small 2d canvas every frame) onto the machine's
 // screens — quads and painters live in heroScreens.js. The CSS pose transforms
 // and the radial mask feathering stay on the element exactly like the <img>.
 
@@ -82,7 +82,9 @@ void main() {
       vec3 telem = texture(uTelem, tuv).rgb;
       float edge = smoothstep(0.0, 0.03, st.x) * smoothstep(1.0, 0.97, st.x)
                  * smoothstep(0.0, 0.03, st.y) * smoothstep(1.0, 0.97, st.y);
-      float scan = 0.92 + 0.08 * sin(st.y * 240.0);
+      // image-space frequency so small screens get the same scanline density
+      // as big ones instead of a moire mess
+      float scan = 0.92 + 0.08 * sin(pimg.y * 880.0);
       col.rgb = mix(col.rgb, telem * scan, 0.88 * edge);
       col.rgb += telem * 0.25 * edge;
     }
@@ -146,10 +148,9 @@ export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, classNam
       texParams();
     };
 
-    // Telemetry atlas: one 256px region per screen, redrawn + uploaded at ~10Hz
+    // Telemetry atlas: one 256px region per screen, redrawn + uploaded per frame
     let atlas = null;
     let actx = null;
-    let lastUp = 0;
     if (screens) {
       const n = screens.quads.length / 4;
       atlas = document.createElement('canvas');
@@ -162,6 +163,9 @@ export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, classNam
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
       texParams();
+      // the atlas is minified ~5x onto the quads; without mipmaps small text
+      // aliases into shimmer
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     }
 
     Promise.all([loadBitmap(src), loadBitmap(depthSrc)]).then(([img, dep]) => {
@@ -182,11 +186,11 @@ export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, classNam
         cur.y += (ty - cur.y) * 0.08;
         gl.uniform2f(shiftLoc, -cur.x * AMP, cur.y * AMP);
         gl.uniform1f(timeLoc, (now / 1000) % 3600);
-        if (screens && now - lastUp > 100) {
-          lastUp = now;
+        if (screens) {
           screens.draw(actx, now / 1000);
           gl.activeTexture(gl.TEXTURE2);
           gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+          gl.generateMipmap(gl.TEXTURE_2D);
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         raf = requestAnimationFrame(loop);

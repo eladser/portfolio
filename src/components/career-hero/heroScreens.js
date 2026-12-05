@@ -186,34 +186,26 @@ export const HERO_SCREENS = {
     draw(ctx, t) {
       ctx.fillStyle = '#0c1311';
       ctx.fillRect(0, 0, 256, 256);
+      // this screen is ~55px wide on the page: one big number + a battery gauge,
+      // nothing smaller survives the downscale. Quad is ~1.27 wider than tall;
+      // stretch y so glyphs land square on screen (logical space 256x202).
+      ctx.save();
+      ctx.scale(1, 1.27);
       const kw = 408 + Math.sin(t * 0.21) * 30 + Math.sin(t * 1.63) * 7;
-      ctx.fillStyle = TEAL + '0.9)';
-      ctx.font = '30px monospace';
-      ctx.fillText(Math.round(kw) + ' kW', 22, 86);
-      ctx.font = '11px monospace';
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.fillText('DISCHARGE', 24, 106);
+      ctx.fillStyle = TEAL + '0.95)';
+      ctx.font = 'bold 100px monospace';
+      ctx.fillText(Math.round(kw), 6, 96);
+      ctx.font = 'bold 72px monospace';
+      ctx.fillText('kW', 152, 168);
       const soc = 71.5 - ((t % 240) / 240) * 1.2;
-      ctx.fillText('SOC ' + soc.toFixed(1) + '%', 24, 138);
-      ctx.strokeStyle = TEAL + '0.4)';
-      ctx.strokeRect(24, 146, 208, 10);
-      ctx.fillStyle = TEAL + '0.6)';
-      ctx.fillRect(25, 147, 206 * (soc / 100), 8);
+      ctx.lineWidth = 4;
       ctx.strokeStyle = TEAL + '0.55)';
-      ctx.beginPath();
-      for (let i = 0; i <= 52; i++) {
-        const y = 196 + Math.sin(i * 0.37 + t * 0.6) * 8 + Math.sin(i * 0.11 - t * 0.2) * 5;
-        if (i === 0) ctx.moveTo(24 + i * 4, y); else ctx.lineTo(24 + i * 4, y);
-      }
-      ctx.stroke();
-      ctx.fillStyle = TEAL + '0.8)';
-      for (let i = 0; i < 3; i++) {
-        ctx.beginPath();
-        ctx.arc(30 + i * 16, 236, 3, 0, 6.2832);
-        ctx.fill();
-      }
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.fillText('GRID OK', 86, 240);
+      ctx.strokeRect(6, 118, 134, 48);
+      ctx.fillStyle = TEAL + '0.5)';
+      ctx.fillRect(142, 130, 10, 24);
+      ctx.fillStyle = TEAL + '0.7)';
+      ctx.fillRect(12, 124, 122 * (soc / 100), 36);
+      ctx.restore();
     },
   },
 };
