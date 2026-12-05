@@ -3,6 +3,17 @@
 // but as a masked 2D still with CSS transforms. ~100 KB per artifact instead of ~17 MB,
 // and the product-render fidelity is far better than the generated meshes were.
 
+import { DepthCanvas } from './DepthCanvas';
+
+let gl2 = null;
+function hasWebGL2() {
+  if (gl2 === null) {
+    try { gl2 = !!document.createElement('canvas').getContext('webgl2'); }
+    catch { gl2 = false; }
+  }
+  return gl2;
+}
+
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
 // Visibility windows: [enterStart, settledStart, settledEnd, exitEnd]
@@ -52,31 +63,45 @@ export function CareerArtifact2D({ index, src, alt, progress, onLoad }) {
   const pose = poseFor(index, progress);
   if (!pose || pose.o <= 0.01) return null;
 
+  const cls = 'h-[34vh] sm:h-[86vh] max-h-[300px] sm:max-h-[760px] w-auto select-none';
+  const poseStyle = {
+    opacity: pose.o,
+    transform: `translate3d(${pose.x}vw, 0, 0) rotateY(${pose.ry}deg) rotateX(${pose.rx}deg) scale(${pose.s})`,
+    // Feather the square frame into the page so no image edge is visible
+    maskImage: 'radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 92%)',
+    WebkitMaskImage: 'radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 92%)',
+    willChange: 'transform, opacity',
+  };
+
   return (
     <div
       className="absolute inset-x-0 top-[34%] bottom-auto sm:inset-0 sm:top-0 flex items-center justify-center pointer-events-none sm:translate-x-[6vw]"
       style={{ perspective: '1400px' }}
       aria-hidden="true"
     >
-      <img
-        src={src}
-        alt={alt}
-        width="1400"
-        height="1400"
-        decoding="async"
-        fetchPriority={index === 0 ? 'high' : 'low'}
-        loading="eager"
-        onLoad={onLoad}
-        className="h-[34vh] sm:h-[86vh] max-h-[300px] sm:max-h-[760px] w-auto select-none"
-        style={{
-          opacity: pose.o,
-          transform: `translate3d(${pose.x}vw, 0, 0) rotateY(${pose.ry}deg) rotateX(${pose.rx}deg) scale(${pose.s})`,
-          // Feather the square frame into the page so no image edge is visible
-          maskImage: 'radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 92%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 92%)',
-          willChange: 'transform, opacity',
-        }}
-      />
+      {hasWebGL2() ? (
+        <DepthCanvas
+          src={src}
+          depthSrc={src.replace(/\.webp$/, '-depth.webp')}
+          progress={progress}
+          onLoad={onLoad}
+          className={cls}
+          style={poseStyle}
+        />
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          width="1400"
+          height="1400"
+          decoding="async"
+          fetchPriority={index === 0 ? 'high' : 'low'}
+          loading="eager"
+          onLoad={onLoad}
+          className={cls}
+          style={poseStyle}
+        />
+      )}
     </div>
   );
 }
