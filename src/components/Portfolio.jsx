@@ -7,6 +7,7 @@ const CareerHero3D = lazy(() => import('./CareerHero3D'));
 import { PROJECTS } from '../data/projects';
 import { FeaturedProjectCard } from './showcase/FeaturedProjectCard';
 import { ProjectCard } from './showcase/ProjectCard';
+import { MetricsStrip } from './showcase/MetricsStrip';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { HERO_PIN_DISTANCE } from '../data/career';
 import { WritingView } from './writing/WritingView';
@@ -648,9 +649,10 @@ const Portfolio = () => {
                   <h1 className={`text-2xl sm:text-3xl font-bold mb-2 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
                     <ScrambleText text="Showcase" />
                   </h1>
-                  <p className={`text-base ${isDark ? 'text-zinc-300' : 'text-zinc-300'}`}>
+                  <p className={`text-base mb-6 ${isDark ? 'text-zinc-300' : 'text-zinc-300'}`}>
                     Some things I've built over the years
                   </p>
+                  <MetricsStrip />
                 </m.div>
 
                 <div className="mb-12">

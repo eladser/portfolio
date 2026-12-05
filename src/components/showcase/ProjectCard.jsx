@@ -5,6 +5,7 @@
 import { m } from 'framer-motion';
 import { Github } from 'lucide-react';
 import { useGitHubStars } from '../../hooks/useGitHubStars';
+import { CardVisual } from './CardVisual';
 
 const ACCENTS = {
   sky:     { underline: 'bg-sky-400',     chip: 'text-sky-300',      chipBg: 'bg-sky-500/10',     status: 'text-sky-300' },
@@ -73,6 +74,8 @@ export function ProjectCard({ project, index = 0 }) {
       </div>
       <div className={`h-px w-8 ${accent.underline} mb-3`} aria-hidden="true" />
       <p className="text-xs font-mono text-zinc-500 mb-3">{project.tagline}</p>
+
+      <CardVisual id={project.id} />
 
       <p className="text-sm text-zinc-300 leading-relaxed mb-4">{project.description}</p>
 
