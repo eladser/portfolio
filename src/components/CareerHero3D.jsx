@@ -30,6 +30,12 @@ export function CareerHero3D({ scroller, onNext }) {
   const [ready, setReady] = useState(false);
   const onFirstLoad = useCallback(() => setReady(true), []);
 
+  // Phones only: machine + year start low to clear the intro header, then rise into
+  // the top of the frame once the header is mostly faded (it's gone by p ≈ 0.14).
+  // Without this the top third of every chapter frame sat empty.
+  const k = Math.min(1, Math.max(0, (progress - 0.06) / 0.10));
+  const lift = window.innerWidth < 640 ? k * k * (3 - 2 * k) : 0;
+
   return (
     // Outer shell reserves the pin's scroll distance from first paint. With
     // pinSpacing:false, ScrollTrigger then only switches the section to fixed/transform
@@ -51,6 +57,7 @@ export function CareerHero3D({ scroller, onNext }) {
             src={`${import.meta.env.BASE_URL}${chap.image.replace(/^\//, '')}`}
             alt={chap.imageAlt}
             progress={progress}
+            lift={lift}
             onLoad={i === 0 ? onFirstLoad : undefined}
           />
         ))}
@@ -67,7 +74,7 @@ export function CareerHero3D({ scroller, onNext }) {
 
       {/* Big background year ticker — behind everything except the page bg */}
       <div className="absolute inset-0 z-[0]">
-        <YearTicker chapters={CAREER} progress={progress} />
+        <YearTicker chapters={CAREER} progress={progress} lift={lift} />
       </div>
 
       {/* Content layer */}
