@@ -88,6 +88,7 @@ export function CareerArtifact2D({ index, src, alt, progress, onLoad }) {
           depthSrc={src.replace(/\.webp$/, '-depth.webp')}
           screens={HERO_SCREENS[SCREEN_KEYS[index]]}
           progress={progress}
+          vis={pose.o}
           onLoad={onLoad}
           className={cls}
           style={poseStyle}

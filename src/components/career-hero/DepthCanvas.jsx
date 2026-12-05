@@ -37,6 +37,8 @@ uniform sampler2D uDepth;
 uniform sampler2D uTelem;
 uniform vec2 uShift;
 uniform float uTime;
+uniform float uDark;   // 1 = screens are dead glass (pre-boot)
+uniform float uLive;   // 0..1 telemetry brightness (boot flicker ramps this)
 uniform int uQuadN;
 uniform vec2 uQuads[12];
 in vec2 vUv;
@@ -85,8 +87,10 @@ void main() {
       // image-space frequency so small screens get the same scanline density
       // as big ones instead of a moire mess
       float scan = 0.92 + 0.08 * sin(pimg.y * 880.0);
-      col.rgb = mix(col.rgb, telem * scan, 0.88 * edge);
-      col.rgb += telem * 0.25 * edge;
+      // dead glass first (kills the baked-in screen art), telemetry over it
+      col.rgb = mix(col.rgb, vec3(0.004, 0.012, 0.010), uDark * edge * 0.94);
+      col.rgb = mix(col.rgb, telem * scan, 0.88 * edge * uLive);
+      col.rgb += telem * 0.25 * edge * uLive;
     }
   }
   outColor = col;
@@ -94,10 +98,21 @@ void main() {
 
 const AMP = 0.022; // max UV shift is AMP * 0.5 ≈ 1.1% of width — keep under the inpainting threshold
 
-export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, className, style }) {
+// CRT boot: two false starts, then ramp to full. bt is 0..1 over the flicker.
+const bootCurve = (bt) => {
+  if (bt < 0.10) return 0.55;
+  if (bt < 0.18) return 0.05;
+  if (bt < 0.28) return 0.75;
+  if (bt < 0.36) return 0.15;
+  return Math.min(1, 0.15 + (bt - 0.36) * 1.6);
+};
+
+export function DepthCanvas({ src, depthSrc, screens, progress, vis = 1, onLoad, className, style }) {
   const canvasRef = useRef(null);
   const progressRef = useRef(progress);
   progressRef.current = progress;
+  const visRef = useRef(vis);
+  visRef.current = vis;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -126,6 +141,8 @@ export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, classNam
     gl.uniform1i(gl.getUniformLocation(prog, 'uTelem'), 2);
     const shiftLoc = gl.getUniformLocation(prog, 'uShift');
     const timeLoc = gl.getUniformLocation(prog, 'uTime');
+    const darkLoc = gl.getUniformLocation(prog, 'uDark');
+    const liveLoc = gl.getUniformLocation(prog, 'uLive');
 
     let dead = false;
     let raf = 0;
@@ -175,9 +192,23 @@ export function DepthCanvas({ src, depthSrc, screens, progress, onLoad, classNam
       gl.viewport(0, 0, canvas.width, canvas.height);
       window.addEventListener('pointermove', onMove);
 
+      let bootAt = 0;
       const loop = () => {
         const now = performance.now();
         const p = progressRef.current;
+        // Screens are dead glass until the machine has (re)arrived, then they
+        // boot with a CRT flicker. Remount per chapter entry = boots every time.
+        if (!bootAt && visRef.current > 0.8) bootAt = now + 350;
+        let dark = 1;
+        let live = 0;
+        if (bootAt && now >= bootAt) {
+          const bt = (now - bootAt) / 900;
+          if (bt < 1) { live = bootCurve(bt); }
+          else if (bt < 1.33) { live = 1; dark = 1 - (bt - 1) * 3; }
+          else { live = 1; dark = 0; }
+        }
+        gl.uniform1f(darkLoc, dark);
+        gl.uniform1f(liveLoc, live);
         // Pointer leads; a small scrub-tied drift keeps the parallax alive
         // on touch devices and during pure keyboard/wheel scrolling.
         const tx = ptr.x * 0.7 + Math.sin(p * 6.28318) * 0.3;
