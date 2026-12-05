@@ -1,6 +1,6 @@
-// Thin row of real numbers at the top of Showcase. Downloads and stars are
-// fetched live (same sessionStorage caching idea as useGitHubStars); the
-// release count is year-scoped and only goes up, re-checked 2026-12-05.
+// Thin row of real numbers (lives in the catch band under the hero). Downloads
+// and stars are fetched live (same sessionStorage caching idea as useGitHubStars);
+// the release count is year-scoped and only goes up, re-checked 2026-12-05.
 
 import { useEffect, useState } from 'react';
 import { PROJECTS } from '../../data/projects';
@@ -66,7 +66,7 @@ export function MetricsStrip() {
   const live = PROJECTS.filter((p) => p.links.live).length;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[11px] text-zinc-500 border-y border-white/10 py-2.5 mb-10">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[11px] text-zinc-500 border-y border-white/10 py-2.5">
       <a
         href="https://www.nuget.org/profiles/eladser"
         target="_blank"
@@ -78,7 +78,7 @@ export function MetricsStrip() {
       <span className="text-zinc-700" aria-hidden="true">·</span>
       <span><Num>{RELEASES_2026}</Num> releases in 2026</span>
       <span className="text-zinc-700" aria-hidden="true">·</span>
-      <span><Num>{live}</Num> live demos below</span>
+      <span><Num>{live}</Num> live demos</span>
       <span className="text-zinc-700" aria-hidden="true">·</span>
       <a
         href="https://github.com/eladser"
