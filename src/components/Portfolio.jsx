@@ -7,6 +7,7 @@ const CareerHero3D = lazy(() => import('./CareerHero3D'));
 import { PROJECTS } from '../data/projects';
 import { FeaturedProjectCard } from './showcase/FeaturedProjectCard';
 import { ProjectCard } from './showcase/ProjectCard';
+import { MetricsStrip } from './showcase/MetricsStrip';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { HERO_PIN_DISTANCE } from '../data/career';
 import { WritingView } from './writing/WritingView';
@@ -592,6 +593,19 @@ const Portfolio = () => {
               ) : (
                 <CareerHeroStatic />
               )}
+              {/* Past the pin the page used to be footer-only black — momentum
+                  scrollers fell off the site right after the closing prompt. */}
+              <section className="px-5 sm:px-12 pt-14 pb-2 max-w-4xl" aria-label="Proof of work">
+                <MetricsStrip />
+                <button
+                  type="button"
+                  onClick={() => setView('projects')}
+                  className="group mt-7 flex items-center gap-3 font-mono text-sm tracking-[0.22em] text-[#4ECDC4] hover:text-white transition-colors"
+                >
+                  SEE WHAT I'VE BUILT
+                  <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                </button>
+              </section>
               {/* Thin footer below the hero — right-aligned so it doesn't collide with
                   the centered nav pill OR the bottom-left LiveStrip widget. */}
               <footer className="flex justify-end px-10 pt-10 pb-24 font-mono text-[10px] tracking-[0.24em] text-white/35 uppercase">

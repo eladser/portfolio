@@ -5,6 +5,17 @@
 import { m } from 'framer-motion';
 import { POSTS } from './posts';
 
+// Real posts on dev.to, newest first. Permalinks, checked 2026-12-05.
+const DEVTO = [
+  { date: '2026-12-02', title: 'Dapper queries in an ASP.NET Core debug dashboard, without wrapping your connections', url: 'https://dev.to/eladser/dapper-queries-in-an-aspnet-core-debug-dashboard-without-wrapping-your-connections-33dj' },
+  { date: '2026-12-02', title: 'How much context still fits on your GPU? mtop 1.7 works it out', url: 'https://dev.to/eladser/how-much-context-still-fits-on-your-gpu-mtop-17-works-it-out-55ap' },
+  { date: '2026-12-01', title: 'Diffing two runs of the same AI agent', url: 'https://dev.to/eladser/diffing-two-runs-of-the-same-ai-agent-4a41' },
+  { date: '2026-11-17', title: 'Why is my local model slow? mtop 1.6 tries to tell you', url: 'https://dev.to/eladser/why-is-my-local-model-slow-mtop-16-tries-to-tell-you-2cnc' },
+  { date: '2026-11-17', title: 'An N+1 query looks like a staircase', url: 'https://dev.to/eladser/an-n1-query-looks-like-a-staircase-54pi' },
+  { date: '2026-06-13', title: "Don't mutate CommandText in an EF Core interceptor (a mistake I shipped)", url: 'https://dev.to/eladser/dont-mutate-commandtext-in-an-ef-core-interceptor-a-mistake-i-shipped-51o5' },
+  { date: '2026-06-07', title: 'I built a local Network tab for LLM calls (with evals), in .NET', url: 'https://dev.to/eladser/i-built-a-local-network-tab-for-llm-calls-with-evals-in-net-4b2h' },
+];
+
 export function WritingView({ onNext }) {
   return (
     <div className="max-w-2xl w-full">
@@ -47,6 +58,24 @@ export function WritingView({ onNext }) {
           </span>
         </m.a>
       ))}
+
+      <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} className="mt-2 mb-10">
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-500 mb-4">
+          Elsewhere — <a href="https://dev.to/eladser" target="_blank" rel="noopener noreferrer" className="hover:text-[#4ECDC4] transition-colors lowercase tracking-normal">dev.to/eladser</a>
+        </h2>
+        {DEVTO.map((p) => (
+          <a
+            key={p.url}
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-baseline gap-3 py-1.5"
+          >
+            <time dateTime={p.date} className="font-mono text-[10px] text-zinc-600 shrink-0 w-[76px] tabular-nums">{p.date}</time>
+            <span className="text-sm text-zinc-400 group-hover:text-[#4ECDC4] transition-colors leading-snug">{p.title}</span>
+          </a>
+        ))}
+      </m.div>
 
       {onNext}
     </div>

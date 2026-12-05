@@ -143,3 +143,44 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Card visuals (CardVisual.jsx) — tiny looping proofs on the project cards.
+   All pure CSS so the reduced-motion block above freezes them. */
+@keyframes cvPulse {
+  0%, 100% { background: rgba(78, 205, 196, 0); }
+  50% { background: rgba(78, 205, 196, 0.12); }
+}
+@keyframes cvType {
+  0% { width: 0; }
+  55%, 78% { width: 31ch; }
+  82%, 100% { width: 0; }
+}
+@keyframes cvRing {
+  0%, 8% { stroke-dashoffset: 150.8; }
+  55%, 92% { stroke-dashoffset: 33; }
+  100% { stroke-dashoffset: 150.8; }
+}
+@keyframes cvEra {
+  0%, 10.4% { opacity: 1; }
+  12.5%, 100% { opacity: 0; }
+}
+@keyframes cvBar {
+  0% { transform: scaleX(0); }
+  18%, 85% { transform: scaleX(1); }
+  96%, 100% { transform: scaleX(0); }
+}
+@keyframes cvFly {
+  0% { offset-distance: 0%; }
+  100% { offset-distance: 100%; }
+}
+
+/* Film grain — one static SVG noise tile over everything. No animation, no glow. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
