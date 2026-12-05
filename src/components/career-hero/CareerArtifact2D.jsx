@@ -4,6 +4,9 @@
 // and the product-render fidelity is far better than the generated meshes were.
 
 import { DepthCanvas } from './DepthCanvas';
+import { HERO_SCREENS } from './heroScreens';
+
+const SCREEN_KEYS = ['elbit', 'kla', 'wem'];
 
 let gl2 = null;
 function hasWebGL2() {
@@ -83,7 +86,9 @@ export function CareerArtifact2D({ index, src, alt, progress, onLoad }) {
         <DepthCanvas
           src={src}
           depthSrc={src.replace(/\.webp$/, '-depth.webp')}
+          screens={HERO_SCREENS[SCREEN_KEYS[index]]}
           progress={progress}
+          vis={pose.o}
           onLoad={onLoad}
           className={cls}
           style={poseStyle}
