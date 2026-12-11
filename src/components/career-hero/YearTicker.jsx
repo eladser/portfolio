@@ -35,7 +35,7 @@ function mixRgb(c1, c2, t) {
   return [Math.round(lerp(c1[0], c2[0], t)), Math.round(lerp(c1[1], c2[1], t)), Math.round(lerp(c1[2], c2[2], t))];
 }
 
-export function YearTicker({ chapters, progress }) {
+export function YearTicker({ chapters, progress, lift = 0 }) {
   const { year, burst, rgb } = useMemo(() => {
     const ys = chapters.map((c) => c.yearStart);
     // After the last chapter, the year resolves to "?" — the future, neutral white
@@ -68,16 +68,18 @@ export function YearTicker({ chapters, progress }) {
           widths differ enough between the fallback mono and JetBrains Mono that a
           shrink-wrapped box jumped on font swap — 0.259 of CLS from this element alone.
           A box that is always the full container simply cannot move. */}
+      {/* The 150px floor keeps all four digits inside a 390px phone screen; at
+          280px only grey fragments showed at the edges. */}
       <span
         aria-hidden="true"
         role="presentation"
         className="font-mono font-bold leading-none absolute inset-0 flex items-center justify-center"
         style={{
-          fontSize: 'clamp(280px, 38vw, 540px)',
+          fontSize: 'clamp(150px, 38vw, 540px)',
           letterSpacing: '-0.05em',
           fontVariantNumeric: 'tabular-nums',
           color: `rgba(${r},${g},${b},${op})`,
-          transform: `scale(${scale.toFixed(3)})`,
+          transform: `translateY(${(-lift * 16).toFixed(2)}vh) scale(${scale.toFixed(3)})`,
           transition: 'none',                       // scroll-driven, no CSS transition
           willChange: 'transform, color',
         }}
