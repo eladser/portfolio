@@ -70,23 +70,23 @@ export function VerboseOverlay({ open, onClose, scroller }) {
         </div>
         <div className="space-y-1">
           <div className={row}>
-            <span className="text-white/45">fps</span>
+            <span className="text-white/50">fps</span>
             <span className={`${fpsColor} tabular-nums`}>{fps}</span>
           </div>
           <div className={row}>
-            <span className="text-white/45">scroll</span>
+            <span className="text-white/50">scroll</span>
             <span className="text-white/85 tabular-nums">{scrollPct}%</span>
           </div>
           <div className={row}>
-            <span className="text-white/45">hero p</span>
+            <span className="text-white/50">hero p</span>
             <span className="text-white/85 tabular-nums">{heroProgress.toFixed(3)}</span>
           </div>
           <div className={row}>
-            <span className="text-white/45">viewport</span>
+            <span className="text-white/50">viewport</span>
             <span className="text-white/85 tabular-nums">{size.w}×{size.h}</span>
           </div>
           <div className={row}>
-            <span className="text-white/45">dpr</span>
+            <span className="text-white/50">dpr</span>
             <span className="text-white/85 tabular-nums">{window.devicePixelRatio.toFixed(2)}</span>
           </div>
         </div>
