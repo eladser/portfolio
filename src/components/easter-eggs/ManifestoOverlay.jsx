@@ -71,7 +71,7 @@ export function ManifestoOverlay({ open, onClose }) {
             </p>
 
             <div className="pt-6 border-t border-white/10">
-              <div className="text-white/45 text-xs tracking-wider mb-2">REACH OUT</div>
+              <div className="text-white/50 text-xs tracking-wider mb-2">REACH OUT</div>
               <a
                 href="mailto:elad.ser@gmail.com"
                 className="text-[#4ECDC4] hover:underline"

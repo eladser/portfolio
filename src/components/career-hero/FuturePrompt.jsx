@@ -35,13 +35,13 @@ export function FuturePrompt({ progress, onNext }) {
         <button
           type="button"
           onClick={onNext}
-          className="group mt-12 flex flex-col items-center gap-2 font-mono text-xs tracking-[0.24em] text-white/45 hover:text-[#4ECDC4] pointer-events-auto transition-colors"
+          className="group mt-12 flex flex-col items-center gap-2 font-mono text-xs tracking-[0.24em] text-white/50 hover:text-[#4ECDC4] pointer-events-auto transition-colors"
         >
           <span>OR SEE WHAT I'VE BUILT</span>
           <span className="text-base transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
         </button>
       )}
-      <div className="mt-6 flex items-center gap-5 font-mono text-xs text-white/45 tracking-wider">
+      <div className="mt-6 flex items-center gap-5 font-mono text-xs text-white/50 tracking-wider">
         <a
           href="https://github.com/eladser"
           target="_blank"

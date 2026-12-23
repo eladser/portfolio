@@ -35,7 +35,7 @@ export function CareerHeroStatic() {
               </div>
               <h2 className="text-white text-2xl font-bold tracking-tight mb-1">{chap.org}</h2>
               <div className="text-white/65 text-sm mb-1">{chap.years} · {chap.role}</div>
-              <div className="text-white/45 text-xs italic mb-3">{chap.detail}</div>
+              <div className="text-white/50 text-xs italic mb-3">{chap.detail}</div>
               <div className="flex flex-wrap gap-1.5">
                 {chap.stack.map((s) => (
                   <span key={s} className="px-2 py-0.5 rounded-sm bg-white/[0.04] border border-white/[0.10] text-white/70 text-xs font-mono">

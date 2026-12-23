@@ -38,7 +38,7 @@ export function TimelineIndicator({ chapters, progress }) {
     // child, so the dot spacing (and the year labels under them) used to collapse
     // whenever the caption below got shorter. Deterministic width keeps them apart.
     <div className="hidden sm:block absolute sm:top-12 sm:right-12 w-[19rem] pointer-events-none select-none">
-      <div className="font-mono text-[10px] tracking-[0.32em] text-white/45 mb-4 text-right">
+      <div className="font-mono text-[10px] tracking-[0.32em] text-white/50 mb-4 text-right">
         TIMELINE
       </div>
       <div className="relative flex items-center justify-between">
@@ -69,7 +69,7 @@ export function TimelineIndicator({ chapters, progress }) {
               />
               <div
                 className={`absolute top-6 text-[11px] font-mono tracking-wider whitespace-nowrap ${
-                  isActive ? 'text-[#4ECDC4]' : 'text-white/45'
+                  isActive ? 'text-[#4ECDC4]' : 'text-white/50'
                 }`}
               >
                 {n.year}
@@ -78,7 +78,7 @@ export function TimelineIndicator({ chapters, progress }) {
           );
         })}
       </div>
-      <div className="mt-12 text-right font-mono text-[10px] tracking-[0.24em] text-white/45">
+      <div className="mt-12 text-right font-mono text-[10px] tracking-[0.24em] text-white/50">
         {active < 3 ? `CHAPTER ${active + 1} OF 3` : `WHAT'S NEXT?`}
       </div>
     </div>
