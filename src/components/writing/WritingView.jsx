@@ -5,9 +5,13 @@
 import { m } from 'framer-motion';
 import { POSTS } from './posts';
 
-// Real posts on dev.to, newest first. Permalinks, checked 2026-12-05.
+// Real posts on dev.to, newest first. Permalinks, checked 2026-12-30.
 const DEVTO = [
   { date: '2026-12-30', title: 'Opening a 1 GB JSON file in a browser tab, with Blood and WebAssembly', url: 'https://dev.to/eladser/opening-a-1-gb-json-file-in-a-browser-tab-with-blood-and-webassembly-5d95' },
+  { date: '2026-12-24', title: 'Which local model can run a coding agent on your card? mtop 1.9 tests it', url: 'https://dev.to/eladser/which-local-model-can-run-a-coding-agent-on-your-card-mtop-19-tests-it-5dd1' },
+  { date: '2026-12-10', title: 'Did the agent run the tests? Seerlens 1.8 flags edits nothing checked', url: 'https://dev.to/eladser/did-the-agent-run-the-tests-seerlens-18-flags-edits-nothing-checked-h8a' },
+  { date: '2026-12-08', title: 'Cache hits and misses on every request in an ASP.NET Core debug dashboard', url: 'https://dev.to/eladser/cache-hits-and-misses-on-every-request-in-an-aspnet-core-debug-dashboard-4o06' },
+  { date: '2026-12-07', title: 'Your local LLM server in Grafana: mtop 1.8', url: 'https://dev.to/eladser/your-local-llm-server-in-grafana-mtop-18-13en' },
   { date: '2026-12-02', title: 'Dapper queries in an ASP.NET Core debug dashboard, without wrapping your connections', url: 'https://dev.to/eladser/dapper-queries-in-an-aspnet-core-debug-dashboard-without-wrapping-your-connections-33dj' },
   { date: '2026-12-02', title: 'How much context still fits on your GPU? mtop 1.7 works it out', url: 'https://dev.to/eladser/how-much-context-still-fits-on-your-gpu-mtop-17-works-it-out-55ap' },
   { date: '2026-12-01', title: 'Diffing two runs of the same AI agent', url: 'https://dev.to/eladser/diffing-two-runs-of-the-same-ai-agent-4a41' },
