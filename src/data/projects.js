@@ -45,6 +45,22 @@ export const PROJECTS = [
     accent: 'emerald',
   },
   {
+    id: 'onegig',
+    name: 'onegig',
+    tagline: 'open a 1 GB JSON file in a browser tab',
+    status: { label: 'Live', tone: 'teal' },
+    description:
+      "Opens JSON files of a gigabyte and more in a browser tab, in 0.8 to 1.8 seconds on my PC. It starts with a map of which fields take up the space, then you can browse the records as tables, search the whole file and copy any value or its path. The file is read inside the tab and stays on your computer. The reader is written in Blood and compiled to an 8 KB WebAssembly module; the rest is plain JavaScript.",
+    tags: ['Blood', 'WebAssembly', 'SIMD', 'JavaScript'],
+    links: {
+      live: 'https://onegig.eladser.dev',
+      source: 'https://github.com/eladser/onegig',
+    },
+    githubRepo: 'eladser/onegig',
+    fallbackStars: 0,
+    accent: 'teal',
+  },
+  {
     id: 'aerolens',
     name: 'AeroLens',
     tagline: 'real-time flight tracking',

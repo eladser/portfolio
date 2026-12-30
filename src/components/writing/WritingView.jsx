@@ -7,6 +7,7 @@ import { POSTS } from './posts';
 
 // Real posts on dev.to, newest first. Permalinks, checked 2026-12-05.
 const DEVTO = [
+  { date: '2026-12-30', title: 'Opening a 1 GB JSON file in a browser tab, with Blood and WebAssembly', url: 'https://dev.to/eladser/opening-a-1-gb-json-file-in-a-browser-tab-with-blood-and-webassembly-5d95' },
   { date: '2026-12-02', title: 'Dapper queries in an ASP.NET Core debug dashboard, without wrapping your connections', url: 'https://dev.to/eladser/dapper-queries-in-an-aspnet-core-debug-dashboard-without-wrapping-your-connections-33dj' },
   { date: '2026-12-02', title: 'How much context still fits on your GPU? mtop 1.7 works it out', url: 'https://dev.to/eladser/how-much-context-still-fits-on-your-gpu-mtop-17-works-it-out-55ap' },
   { date: '2026-12-01', title: 'Diffing two runs of the same AI agent', url: 'https://dev.to/eladser/diffing-two-runs-of-the-same-ai-agent-4a41' },
