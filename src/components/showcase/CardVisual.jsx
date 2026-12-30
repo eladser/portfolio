@@ -140,7 +140,34 @@ function FlightMap() {
   );
 }
 
+// Shares of the shop export in onegig's README, in onegig's own colours.
+const BLOCKS = [
+  { name: 'orders', size: '552 MB', bg: '#0f5c4d', fg: '#fff', at: { left: 0, top: 0, width: '56%', height: '100%' } },
+  { name: 'photos', size: '264 MB', bg: '#d93a1e', fg: '#fff', at: { left: '56%', top: 0, width: '27%', height: '100%' } },
+  { name: 'reviews', size: '96 MB', bg: '#f5b82e', fg: '#14202b', at: { left: '83%', top: 0, width: '17%', height: '57%' } },
+  { name: '', size: '', bg: '#2a4bb0', fg: '#fff', at: { left: '83%', top: '57%', width: '17%', height: '43%' } },
+];
+
+function SizeMap() {
+  return (
+    <div className={BOX} aria-hidden="true">
+      {BLOCKS.map((b, i) => (
+        <div key={b.bg} className="absolute p-px" style={b.at}>
+          <div
+            className="h-full px-1.5 py-1 overflow-hidden origin-left text-[9px] leading-[1.35]"
+            style={{ background: b.bg, color: b.fg, animation: 'cvBar 8s ease-out infinite', animationDelay: `${i * 0.25}s` }}
+          >
+            {b.name}
+            <div className="opacity-80">{b.size}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const VISUALS = {
+  onegig: SizeMap,
   simpleconfigdiff: ConfigDiff,
   'dotnet-tools': CsharpTicker,
   'wow-tools': ScoreRing,
