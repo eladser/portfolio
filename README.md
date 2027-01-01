@@ -31,10 +31,13 @@ GitHub Pages. Workflow at `.github/workflows/deploy.yml`. Push to `main` trigger
 ```
 src/
   components/
-    CareerHero3D.jsx              # pinned R3F canvas + content layer
-    CareerHeroStatic.jsx          # text fallback for mobile / reduced-motion
+    CareerHero3D.jsx              # pinned hero: film + content layer
+    CareerHeroStatic.jsx          # text fallback for reduced-motion
     career-hero/
-      CareerArtifact.jsx          # one GLB per chapter, scroll-driven pose
+      HeroFilm.jsx                # React wrapper around the player
+      filmPlayer.js               # WebCodecs + WebGL, one frame per scroll position
+      filmTimeline.js             # scroll -> frame, text timing, camera framing
+      filmDisplays.js             # live content on the machines' screens
       HudOverlay.jsx              # chapter card on the left
       TerminalStream.jsx          # code snippet typing, bottom right
       YearTicker.jsx              # background year, scales during transitions
@@ -50,27 +53,27 @@ src/
       ProjectCard.jsx             # smaller cards
     LiveStrip.jsx                 # fixed bottom-left, real GitHub push activity
     StackUsageViz.jsx             # year x tech grid on About
+  assets/hero/                    # the film, 1440p and 720p
   data/
+    heroFilm.json                 # frame sizes + screen corners per frame
     career.js                     # 3 chapters
     projects.js                   # showcase list
     stack-timeline.js             # year x tech matrix
   hooks/
-    useEnable3D.js                # mobile / reduced-motion gate
+    useEnable3D.js                # reduced-motion gate
     useGitHubStars.js             # star counts, sessionStorage 30min
     useLiveSignals.js             # push activity, sessionStorage 5min
     useHoldKey.js                 # hold key for N ms
     useFastScrollDetector.js      # the "you blinked" warn
 public/
-  assets/
-    models/                       # 3 Draco-compressed GLBs (4-6 MB each)
-    hdri/studio.hdr               # CC0 from polyhaven
+  assets/hero/                    # first frame + one still per chapter
 ```
 
 ## Easter eggs
 
 - Type `whoami` in the Showcase terminal, manifesto slides in
 - Hold backtick (`` ` ``) for 3 seconds, verbose stats overlay shows up (FPS, scroll %, hero progress, viewport, DPR)
-- Scroll past the hero in under 1.2s, terminal gets a `WARN: you blinked through 10 years of work in X seconds` line
+- Scroll past the hero in under 2.5s, terminal gets a `WARN: you blinked through 10 years of work in X seconds` line
 - Old ones still work: Konami, Ctrl+Shift+D for the debug console, click name 5x
 
 ## Notes to future me
@@ -79,6 +82,8 @@ Hero scroll uses GSAP ScrollTrigger with a custom scroller (the home view's over
 
 Don't try to split `three` / `r3f` / `gsap` via Vite `manualChunks`. The `id.includes('react')` match is greedy and grabs R3F internals at paths like `@react-three/fiber/dist/...`. They end up in the React chunk and run before React is initialized, so you get `Cannot read properties of undefined (reading 'useLayoutEffect')` in prod. Dev works fine which makes it fun. Auto-chunking is already correct.
 
-Mobile + `prefers-reduced-motion` skip the 3D hero via React.lazy. They render `CareerHeroStatic` instead. Gate is in `hooks/useEnable3D.js`.
+`prefers-reduced-motion` skips the hero and renders `CareerHeroStatic`. Gate is in `hooks/useEnable3D.js`.
+
+The hero film is raw H.264 with a keyframe every 4 frames: colour on top, half-size matte below. Large file when there's a hardware decoder and a big screen, small one otherwise. Without WebCodecs, on 2g/3g, or if decoding keeps failing it shows one still per chapter. WebCodecs needs https or localhost, so a LAN address in dev shows the stills.
 
 If `data/stack-timeline.js` goes stale, edit by hand. Grid is keyed off the years constant at the top.

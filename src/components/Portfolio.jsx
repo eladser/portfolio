@@ -14,7 +14,6 @@ import { WritingView } from './writing/WritingView';
 import GitHubActivity from './GitHubActivity';
 import GitHubHeatmap from './GitHubHeatmap';
 import { ScrambleText } from './textfx';
-import CodeShowcase from './CodeShowcase';
 import TerminalComponent from './Terminal';
 import { StackUsageViz } from './StackUsageViz';
 import useEasterEggs from '../hooks/useEasterEggs';
@@ -23,262 +22,6 @@ import { useHoldKey } from '../hooks/useHoldKey';
 import { useFastScrollDetector } from '../hooks/useFastScrollDetector';
 import { ManifestoOverlay } from './easter-eggs/ManifestoOverlay';
 import { VerboseOverlay } from './easter-eggs/VerboseOverlay';
-
-const TypingGame = ({ isDark }) => {
-  const [gameState, setGameState] = useState('idle');
-  const [currentText, setCurrentText] = useState('');
-  const [userInput, setUserInput] = useState('');
-  const [startTime, setStartTime] = useState(null);
-  const [wpm, setWpm] = useState(0);
-  const [accuracy, setAccuracy] = useState(100);
-  const [statusMessage, setStatusMessage] = useState('');
-  const inputRef = useRef(null);
-
-  const codeSnippets = [
-    'var result = await db.QueryAsync<User>();',
-    'app.UseMiddleware<DebugMiddleware>();',
-    'services.AddSignalR();',
-    'return Ok(new { success = true });',
-    'logger.LogInformation("Request completed");',
-    'builder.Services.AddDbContext<AppDb>();',
-  ];
-
-  const startGame = () => {
-    const randomSnippet = codeSnippets[Math.floor(Math.random() * codeSnippets.length)];
-    setCurrentText(randomSnippet);
-    setUserInput('');
-    setGameState('playing');
-    setStartTime(Date.now());
-    setWpm(0);
-    setAccuracy(100);
-    setStatusMessage('Game started. Type the code snippet shown above.');
-    setTimeout(() => inputRef.current?.focus(), 50);
-  };
-
-  const handleInput = (e) => {
-    const value = e.target.value;
-    setUserInput(value);
-
-    let correct = 0;
-    for (let i = 0; i < value.length; i++) {
-      if (value[i] === currentText[i]) correct++;
-    }
-    const newAccuracy = value.length > 0 ? Math.round((correct / value.length) * 100) : 100;
-    setAccuracy(newAccuracy);
-
-    if (value === currentText) {
-      const timeElapsed = (Date.now() - startTime) / 1000 / 60;
-      const words = currentText.length / 5;
-      const finalWpm = Math.round(words / timeElapsed);
-      setWpm(finalWpm);
-      setGameState('finished');
-      setStatusMessage(`Game completed! You scored ${finalWpm} words per minute with ${newAccuracy}% accuracy.`);
-    }
-  };
-
-  const getCharClass = (index) => {
-    if (index >= userInput.length) return 'text-gray-300';
-    return userInput[index] === currentText[index] ? 'text-emerald-400' : 'text-red-400 bg-red-950';
-  };
-
-  return (
-    <div className={`rounded-lg border overflow-hidden ${
-      isDark ? 'bg-[#0d0d0d] border-white/10' : 'bg-zinc-900 border-black/10'
-    }`}>
-      <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-white/5">
-        <span className="text-xs font-mono text-zinc-300">typing-test.exe</span>
-        {gameState === 'playing' && (
-          <span className={`text-xs font-mono ${accuracy >= 90 ? 'text-emerald-400' : accuracy >= 70 ? 'text-amber-400' : 'text-red-400'}`}>
-            {accuracy}% accuracy
-          </span>
-        )}
-        {gameState === 'finished' && (
-          <span className="text-xs font-mono text-[#4ECDC4]">{wpm} WPM</span>
-        )}
-      </div>
-
-      <div className="p-4">
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {statusMessage}
-        </div>
-
-        {gameState === 'idle' && (
-          <div className="text-center py-4">
-            <p className="text-zinc-300 text-sm mb-3">Test your .NET typing speed</p>
-            <button
-              onClick={startGame}
-              className="px-4 py-2 rounded-lg bg-[#4ECDC4]/10 text-[#4ECDC4] hover:bg-[#4ECDC4]/20 text-sm font-medium transition-colors"
-            >
-              Start
-            </button>
-          </div>
-        )}
-
-        {gameState === 'playing' && (
-          <div>
-            <div className="font-mono text-sm mb-3 leading-relaxed tracking-wide">
-              {currentText.split('').map((char, i) => (
-                <span key={i} className={getCharClass(i)}>
-                  {char}
-                </span>
-              ))}
-            </div>
-            <label htmlFor="typing-input" className="sr-only">
-              Type the code snippet
-            </label>
-            <input
-              id="typing-input"
-              ref={inputRef}
-              type="text"
-              value={userInput}
-              onChange={handleInput}
-              className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 font-mono text-sm text-white focus:outline-none focus:border-[#4ECDC4]/50"
-              placeholder="Start typing..."
-              autoComplete="off"
-              spellCheck="false"
-            />
-          </div>
-        )}
-
-        {gameState === 'finished' && (
-          <div className="text-center py-4">
-            <div className="text-3xl font-bold text-white mb-1">{wpm} WPM</div>
-            <div className="text-zinc-300 text-sm mb-4">{accuracy}% accuracy</div>
-            <button
-              onClick={startGame}
-              className="px-4 py-2 rounded-lg bg-[#4ECDC4]/10 text-[#4ECDC4] hover:bg-[#4ECDC4]/20 text-sm font-medium transition-colors"
-            >
-              Try Again
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-const TerminalDemo = ({ isDark }) => {
-  const [logs, setLogs] = useState([]);
-  const [isRunning, setIsRunning] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('');
-
-  const sampleLogs = [
-    { type: 'http', method: 'GET', path: '/api/users', status: 200, time: 12 },
-    { type: 'db', query: 'SELECT * FROM Users WHERE active = 1', rows: 24, time: 3 },
-    { type: 'http', method: 'POST', path: '/api/auth/login', status: 200, time: 45 },
-    { type: 'cache', action: 'HIT', key: 'user:session:a4f2', time: 1 },
-    { type: 'http', method: 'GET', path: '/api/products?page=1', status: 200, time: 8 },
-    { type: 'db', query: 'SELECT COUNT(*) FROM Orders', rows: 1, time: 2 },
-    { type: 'http', method: 'PUT', path: '/api/users/42', status: 204, time: 23 },
-    { type: 'http', method: 'GET', path: '/api/orders/latest', status: 404, time: 5 },
-    { type: 'cache', action: 'MISS', key: 'orders:latest', time: 0 },
-    { type: 'http', method: 'POST', path: '/api/checkout', status: 201, time: 156 },
-    { type: 'db', query: 'INSERT INTO Orders (user_id, total)', rows: 1, time: 8 },
-  ];
-
-  const startDemo = () => {
-    setLogs([]);
-    setIsRunning(true);
-    setStatusMessage('Demo started. Displaying live HTTP traffic simulation.');
-    let i = 0;
-
-    const interval = setInterval(() => {
-      if (i >= sampleLogs.length) {
-        clearInterval(interval);
-        setIsRunning(false);
-        setStatusMessage('Demo completed. All traffic logs displayed.');
-        return;
-      }
-
-      const log = sampleLogs[i];
-      const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
-      setLogs(prev => [...prev, { ...log, timestamp }]);
-      i++;
-    }, 500);
-  };
-
-  const getStatusColor = (status) => {
-    if (status >= 200 && status < 300) return 'text-emerald-400';
-    if (status >= 400 && status < 500) return 'text-amber-400';
-    return 'text-red-400';
-  };
-
-  const getMethodColor = (method) => {
-    const colors = {
-      GET: 'text-sky-400',
-      POST: 'text-emerald-400',
-      PUT: 'text-amber-400',
-      DELETE: 'text-red-400',
-    };
-    return colors[method] || 'text-gray-300';
-  };
-
-  return (
-    <div className={`rounded-lg border overflow-hidden ${
-      isDark ? 'bg-[#0d0d0d] border-white/10' : 'bg-zinc-900 border-black/10'
-    }`}>
-      <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-white/5">
-        <div className="flex items-center gap-2">
-          <Terminal size={14} className="text-zinc-300" />
-          <span className="text-xs font-mono text-zinc-300">AspNetDebugDashboard · localhost:5000</span>
-        </div>
-        <button
-          onClick={startDemo}
-          disabled={isRunning}
-          className={`text-xs px-3 py-1 rounded font-medium transition-colors ${
-            isRunning
-              ? 'bg-white/5 text-zinc-300 cursor-not-allowed'
-              : 'bg-emerald-950 text-emerald-400 hover:bg-emerald-900'
-          }`}
-        >
-          {isRunning ? 'Running...' : 'Run Demo'}
-        </button>
-      </div>
-      <div className="p-4 font-mono text-xs h-52 overflow-y-auto">
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {statusMessage}
-        </div>
-        {logs.length === 0 && !isRunning && (
-          <span className="text-gray-300">Click "Run Demo" to see live traffic</span>
-        )}
-        {logs.map((log, i) => (
-          <m.div
-            key={i}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex items-center gap-3 py-0.5"
-          >
-            <span className="text-gray-300 w-16">{log.timestamp}</span>
-            {log.type === 'http' && (
-              <>
-                <span className={`w-12 ${getMethodColor(log.method)}`}>{log.method}</span>
-                <span className={`w-8 ${getStatusColor(log.status)}`}>{log.status}</span>
-                <span className="text-gray-300 flex-1 truncate">{log.path}</span>
-              </>
-            )}
-            {log.type === 'db' && (
-              <>
-                <span className="text-[#4ECDC4] w-12">SQL</span>
-                <span className="text-zinc-300 w-8">{log.rows}r</span>
-                <span className="text-gray-300 flex-1 truncate">{log.query}</span>
-              </>
-            )}
-            {log.type === 'cache' && (
-              <>
-                <span className={`w-12 ${log.action === 'HIT' ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {log.action}
-                </span>
-                <span className="text-zinc-300 w-8">cache</span>
-                <span className="text-gray-300 flex-1 truncate">{log.key}</span>
-              </>
-            )}
-            <span className="text-gray-300">{log.time}ms</span>
-          </m.div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 const debugMessages = [
   { time: '09:42:01', type: 'info', msg: 'GET /api/portfolio 200 OK (3ms)' },
@@ -350,7 +93,7 @@ const Portfolio = () => {
     },
   };
   useHoldKey('Backquote', 3000, useCallback(() => setShowVerbose((v) => !v), []));
-  useFastScrollDetector(homeScrollRef, { heroDistance: HERO_PIN_DISTANCE, thresholdMs: 1200 },
+  useFastScrollDetector(homeScrollRef, { heroDistance: HERO_PIN_DISTANCE, thresholdMs: 2500 },
     useCallback((elapsedMs) => {
       const secs = (elapsedMs / 1000).toFixed(1);
       setInjectedTerminalLine({ type: 'error', content: `WARN: you blinked through 10 years of work in ${secs} seconds` });
@@ -610,13 +353,13 @@ const Portfolio = () => {
                   the centered nav pill OR the bottom-left LiveStrip widget. */}
               <footer className="flex justify-end px-10 pt-10 pb-24 font-mono text-[10px] tracking-[0.24em] text-white/35 uppercase">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 justify-end text-right">
-                  <span>&copy; 2026</span>
+                  <span>&copy; {new Date().getFullYear()}</span>
                   <span aria-hidden="true">&middot;</span>
                   <a
                     href="https://github.com/eladser"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/60 hover:text-[#4ECDC4] transition-colors lowercase tracking-normal"
+                    className="py-2 -my-2 text-white/60 hover:text-[#4ECDC4] transition-colors lowercase tracking-normal"
                   >
                     github
                   </a>
@@ -625,14 +368,14 @@ const Portfolio = () => {
                     href="https://linkedin.com/in/eladser"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/60 hover:text-[#4ECDC4] transition-colors lowercase tracking-normal"
+                    className="py-2 -my-2 text-white/60 hover:text-[#4ECDC4] transition-colors lowercase tracking-normal"
                   >
                     linkedin
                   </a>
                   <span aria-hidden="true">&middot;</span>
                   <a
                     href="mailto:elad.ser@gmail.com"
-                    className="text-white/60 hover:text-[#4ECDC4] transition-colors lowercase tracking-normal"
+                    className="py-2 -my-2 text-white/60 hover:text-[#4ECDC4] transition-colors lowercase tracking-normal"
                   >
                     elad.ser@gmail.com
                   </a>
@@ -677,89 +420,6 @@ const Portfolio = () => {
                     ))}
                   </div>
                 </div>
-
-                <m.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="mb-8"
-                >
-                  <h3 className={`text-base sm:text-lg font-semibold mb-2 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                    How to use it
-                  </h3>
-                  <p className={`text-sm mb-4 ${isDark ? 'text-zinc-300' : 'text-zinc-300'}`}>
-                    Quick setup in your ASP.NET Core app
-                  </p>
-
-                  <CodeShowcase
-                    isDark={isDark}
-                    title="Debug Dashboard Setup"
-                    description="Capture requests, SQL (EF Core, Dapper, ADO.NET), outgoing HTTP calls, logs, and exceptions at /_debug"
-                    files={[
-                      {
-                        name: 'Program.cs',
-                        language: 'csharp',
-                        code: `using AspNetDebugDashboard.Extensions;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddDebugDashboard();   // register services
-
-var app = builder.Build();
-
-app.UseDebugDashboard();                // middleware (no-op outside Development)
-
-app.MapControllers();
-app.Run();`
-                      },
-                      {
-                        name: 'appsettings.json',
-                        language: 'json',
-                        code: `{
-  "DebugDashboard": {
-    "MaxEntries": 2000,
-    "LogResponseBodies": true,
-    "SlowQueryThresholdMs": 500
-  }
-}`
-                      }
-                    ]}
-                    highlightLines={[5, 9]}
-                    demoUrl="https://github.com/eladser/AspNetDebugDashboard"
-                  />
-                </m.div>
-
-                <m.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.35 }}
-                  className="mb-8"
-                >
-                  <h3 className={`text-base sm:text-lg font-semibold mb-2 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                    What it looks like
-                  </h3>
-                  <p className={`text-sm mb-4 ${isDark ? 'text-zinc-300' : 'text-zinc-300'}`}>
-                    A sample of the request and query stream it captures
-                  </p>
-
-                  <TerminalDemo isDark={isDark} />
-                </m.div>
-
-                <m.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.45 }}
-                  className="mb-8"
-                >
-                  <h3 className={`text-base sm:text-lg font-semibold mb-2 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                    Mini Game
-                  </h3>
-                  <p className={`text-sm mb-4 ${isDark ? 'text-zinc-300' : 'text-zinc-300'}`}>
-                    How fast can you type .NET code?
-                  </p>
-
-                  <TypingGame isDark={isDark} />
-                </m.div>
 
                 <m.div
                   initial={{ opacity: 0, y: 20 }}

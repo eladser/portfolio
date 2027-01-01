@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { GitCommit } from 'lucide-react';
 import { CountUp } from './textfx';
 
@@ -20,6 +20,13 @@ const GitHubHeatmap = ({ isDark = true, username = 'eladser' }) => {
   const [weeks, setWeeks] = useState([]);
   const [stats, setStats] = useState({ total: 0, max: 0, average: 0 });
   const [state, setState] = useState('loading'); // loading | ok | error
+  const scrollRef = useRef(null);
+
+  // open on the latest weeks, like GitHub does
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [weeks]);
 
   useEffect(() => {
     let alive = true;
@@ -119,17 +126,17 @@ const GitHubHeatmap = ({ isDark = true, username = 'eladser' }) => {
         ))}
       </div>
 
-      <div className="p-6 overflow-x-auto">
-        <div>
+      <div ref={scrollRef} className="p-6 pb-4 overflow-x-auto">
+        <div className="w-max">
           {/* Month labels */}
-          <div className="flex gap-1 mb-1 h-3 ml-0">
+          <div className="flex gap-1 mb-1.5 h-3 leading-3">
             {weeks.map((week, wi) => {
               const d = week.find(Boolean);
               const show = d && new Date(d.date).getDate() <= 7;
               return (
-                <div key={wi} className="w-3">
+                <div key={wi} className="w-3 shrink-0">
                   {show && (
-                    <span className={`text-[10px] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`block text-[10px] leading-3 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
                       {months[new Date(d.date).getMonth()]}
                     </span>
                   )}
@@ -153,16 +160,16 @@ const GitHubHeatmap = ({ isDark = true, username = 'eladser' }) => {
             ))}
           </div>
         </div>
+      </div>
 
-        <div className={`flex items-center gap-2 mt-4 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-          <span>Less</span>
-          <div className="flex gap-1">
-            {[0, 1, 2, 3, 4].map((level) => (
-              <div key={level} className="w-3 h-3 rounded-sm" style={{ backgroundColor: cellColor(level, isDark) }} />
-            ))}
-          </div>
-          <span>More</span>
+      <div className={`flex items-center gap-2 px-6 pb-6 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+        <span>Less</span>
+        <div className="flex gap-1">
+          {[0, 1, 2, 3, 4].map((level) => (
+            <div key={level} className="w-3 h-3 rounded-sm" style={{ backgroundColor: cellColor(level, isDark) }} />
+          ))}
         </div>
+        <span>More</span>
       </div>
     </div>
   );

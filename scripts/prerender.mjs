@@ -56,7 +56,7 @@ for (const post of POSTS) {
     <meta property="og:url" content="${url}" />
     <meta property="og:title" content="${esc(meta.title)}" />
     <meta property="og:description" content="${esc(meta.dek)}" />
-    <meta property="og:image" content="${SITE}/profile.jpg" />
+    <meta property="og:image" content="${SITE}/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(meta.title)}" />
     <meta name="twitter:description" content="${esc(meta.dek)}" />

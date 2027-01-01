@@ -16,7 +16,7 @@ const ACCENTS = {
 };
 
 function StarBadge({ count }) {
-  if (count == null || count < 0) return null;
+  if (!count) return null;
   return (
     <span className="inline-flex items-center gap-1 text-xs font-mono text-zinc-400">
       <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="text-[#4ECDC4]">
@@ -28,7 +28,7 @@ function StarBadge({ count }) {
 }
 
 export function FeaturedProjectCard({ project }) {
-  const stars = useGitHubStars(project.githubRepo, project.fallbackStars ?? 0);
+  const stars = useGitHubStars(project.githubRepo);
   const mediaSrc = `${import.meta.env.BASE_URL}${project.media?.src || ''}`;
   const accent = ACCENTS[project.accent] || ACCENTS.teal;
   const mediaLink = project.links.live || project.links.source;
@@ -77,7 +77,7 @@ export function FeaturedProjectCard({ project }) {
                 data-umami-event-link="live"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${accent.chip} hover:underline underline-offset-4`}
+                className={`py-2 -my-2 ${accent.chip} hover:underline underline-offset-4`}
               >
                 live ↗
               </a>
@@ -90,7 +90,7 @@ export function FeaturedProjectCard({ project }) {
                 data-umami-event-link="source"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white"
+                className="inline-flex items-center gap-1.5 py-2 -my-2 text-zinc-400 hover:text-white"
               >
                 <Github size={12} />
                 source
@@ -104,7 +104,7 @@ export function FeaturedProjectCard({ project }) {
                 data-umami-event-link="nuget"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-white"
+                className="py-2 -my-2 text-zinc-400 hover:text-white"
               >
                 nuget
               </a>

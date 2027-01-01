@@ -18,7 +18,7 @@
     <meta property="og:url" content="https://eladser.dev/" />
     <meta property="og:title" content="Elad Sertshuk — Backend / Full-Stack .NET Engineer" />
     <meta property="og:description" content="Backend C# and .NET for ten years. VP R&amp;D at WEM on grid-scale energy; builds developer tools and LLM observability on the side." />
-    <meta property="og:image" content="https://eladser.dev/profile.jpg" />
+    <meta property="og:image" content="https://eladser.dev/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Elad Sertshuk Portfolio" />
@@ -29,7 +29,7 @@
     <meta name="twitter:url" content="https://eladser.dev/" />
     <meta name="twitter:title" content="Elad Sertshuk — Backend / Full-Stack .NET Engineer" />
     <meta name="twitter:description" content="Backend C# and .NET for ten years. VP R&amp;D at WEM on grid-scale energy; builds developer tools and LLM observability on the side." />
-    <meta name="twitter:image" content="https://eladser.dev/profile.jpg" />
+    <meta name="twitter:image" content="https://eladser.dev/og.jpg" />
 
     <!-- Mobile & Theme -->
     <meta name="theme-color" content="#0a0a0a" />
@@ -50,10 +50,8 @@
 
     <!-- Preconnect for critical origins -->
 
-    <!-- Preload critical image for LCP -->
-    <link rel="preload" as="image" href="./profile.jpg" fetchpriority="high" />
-    <!-- Preload the first hero artifact so chapter 01 paints with the JS, not after it -->
-    <link rel="preload" as="image" type="image/webp" href="./assets/hero/elbit.webp" fetchpriority="high" />
+    <!-- Preload the first hero frame so chapter 01 paints with the JS, not after it -->
+    <link rel="preload" as="image" type="image/webp" href="./assets/hero/console.webp" imagesrcset="./assets/hero/console-960.webp 960w, ./assets/hero/console.webp 1920w" imagesizes="(max-width: 640px) 320px, 1920px" fetchpriority="high" />
     <link rel="dns-prefetch" href="https://api.github.com" />
 
     <!-- Fonts -->
@@ -134,7 +132,7 @@
         "alternateName": "eladser",
         "description": "Backend / full-stack .NET engineer. VP R&D at WEM on grid-scale energy; builds developer tools and LLM observability",
         "image": "https://eladser.dev/profile.jpg",
-        "jobTitle": "Full-Stack Developer"
+        "jobTitle": "VP R&D"
       }
     }
     </script>

@@ -43,9 +43,9 @@ const GitHubActivity = ({ isDark = true, username = 'eladser', useRealData = fal
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch real GitHub data on mount if useRealData is true
+  // Fetched on first open, it's four or five GitHub calls
   useEffect(() => {
-    if (!useRealData) return;
+    if (!useRealData || !isExpanded || data) return;
 
     const fetchGitHubData = async () => {
       setLoading(true);
@@ -62,7 +62,7 @@ const GitHubActivity = ({ isDark = true, username = 'eladser', useRealData = fal
           `https://api.github.com/users/${username}/repos?sort=updated&per_page=100`
         );
         if (!reposResponse.ok) throw new Error('Failed to fetch repos');
-        const reposData = await reposResponse.json();
+        const reposData = (await reposResponse.json()).filter((r) => !r.fork);
 
         // Fetch recent commits from top repos
         const recentCommits = [];
@@ -117,7 +117,7 @@ const GitHubActivity = ({ isDark = true, username = 'eladser', useRealData = fal
     };
 
     fetchGitHubData();
-  }, [username, useRealData]);
+  }, [username, useRealData, isExpanded, data]);
 
   return (
     <div
