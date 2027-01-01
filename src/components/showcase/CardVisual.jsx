@@ -1,6 +1,9 @@
+import { useEffect, useRef } from 'react';
+
 // One small real visual per non-featured project card — each shows the actual
 // thing the tool does, in about 70px. Pure CSS animation (keyframes in
-// index.css), so the global reduced-motion rule freezes all of them.
+// index.css), so the global reduced-motion rule freezes all of them. The lava
+// strip is the one video, and checks reduced motion itself.
 
 const BOX = 'relative h-[72px] mb-4 rounded border border-white/[0.07] bg-black/30 overflow-hidden font-mono select-none pointer-events-none';
 
@@ -166,7 +169,27 @@ function SizeMap() {
   );
 }
 
+// A strip of the spillway clip, loaded once the card is on screen.
+function LavaStrip() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // a blocked autoplay leaves the poster up
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()));
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  const src = `${import.meta.env.BASE_URL}spillway-strip`;
+  return (
+    <div className={BOX} aria-hidden="true">
+      <video ref={ref} src={`${src}.mp4`} poster={`${src}.webp`} className="w-full h-full object-cover" muted loop playsInline preload="none" tabIndex={-1} />
+    </div>
+  );
+}
+
 const VISUALS = {
+  spillway: LavaStrip,
   onegig: SizeMap,
   simpleconfigdiff: ConfigDiff,
   'dotnet-tools': CsharpTicker,
