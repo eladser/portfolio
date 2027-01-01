@@ -20,7 +20,6 @@ export const PROJECTS = [
       nuget: 'https://www.nuget.org/packages/Seerlens',
     },
     githubRepo: 'eladser/seerlens',
-    fallbackStars: 0,
     // Was a still of the evals tab with nothing in it ("No runs yet for this set"), then
     // a still of the trace view. A waterfall's whole point is what happened when, which a
     // still can't show — so it replays instead.
@@ -40,7 +39,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/mtop',
     },
     githubRepo: 'eladser/mtop',
-    fallbackStars: 0,
     media: { type: 'replay', caption: 'a session from my machine, replayed. not a video' },
     accent: 'emerald',
   },
@@ -57,7 +55,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/onegig',
     },
     githubRepo: 'eladser/onegig',
-    fallbackStars: 0,
     accent: 'teal',
   },
   {
@@ -73,7 +70,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/AeroLens',
     },
     githubRepo: 'eladser/AeroLens',
-    fallbackStars: 0,
     accent: 'sky',
   },
   {
@@ -89,7 +85,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/y2k',
     },
     githubRepo: 'eladser/y2k',
-    fallbackStars: 0,
     accent: 'emerald',
   },
   {
@@ -105,7 +100,6 @@ export const PROJECTS = [
       nuget: 'https://www.nuget.org/packages/AspNetDebugDashboard',
     },
     githubRepo: 'eladser/AspNetDebugDashboard',
-    fallbackStars: 0,
     accent: 'purple',
   },
   {
@@ -121,7 +115,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/spillway',
     },
     githubRepo: 'eladser/spillway',
-    fallbackStars: 0,
     accent: 'sky',
   },
   {
@@ -137,7 +130,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/SimpleConfigDiff',
     },
     githubRepo: 'eladser/SimpleConfigDiff',
-    fallbackStars: 0,
     accent: 'teal',
   },
   {
@@ -153,7 +145,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/.net-tools',
     },
     githubRepo: 'eladser/.net-tools',
-    fallbackStars: 0,
     accent: 'emerald',
   },
   {
@@ -169,7 +160,6 @@ export const PROJECTS = [
       source: 'https://github.com/eladser/wow-tools',
     },
     githubRepo: 'eladser/wow-tools',
-    fallbackStars: 0,
     accent: 'purple',
   },
 ];

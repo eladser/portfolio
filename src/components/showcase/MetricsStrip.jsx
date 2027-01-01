@@ -2,13 +2,15 @@
 // and stars are fetched live (same sessionStorage caching idea as useGitHubStars);
 // the release count is year-scoped and only goes up, re-checked 2026-12-05.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useInView } from 'framer-motion';
+import { fetchStars } from '../../hooks/useGitHubStars';
 import { PROJECTS } from '../../data/projects';
 
 const RELEASES_2026 = 41;
 const TTL_MS = 30 * 60 * 1000;
 
-function useMetric(key, fetcher, fallback) {
+function useMetric(key, fetcher, fallback, enabled) {
   const [v, setV] = useState(() => {
     try {
       const raw = sessionStorage.getItem(key);
@@ -20,6 +22,7 @@ function useMetric(key, fetcher, fallback) {
     return fallback;
   });
   useEffect(() => {
+    if (!enabled) return;
     try {
       const raw = sessionStorage.getItem(key);
       if (raw && Date.now() - JSON.parse(raw).ts < TTL_MS) return;
@@ -33,16 +36,14 @@ function useMetric(key, fetcher, fallback) {
       })
       .catch(() => { /* fallback already shown */ });
     return () => { cancelled = true; };
-  }, [key, fetcher]);
+  }, [key, fetcher, enabled]);
   return v;
 }
 
-async function fetchStars() {
-  const r = await fetch('https://api.github.com/users/eladser/repos?per_page=100');
-  if (!r.ok) return null;
-  const repos = await r.json();
-  return repos.reduce((s, x) => s + (x.stargazers_count || 0), 0);
-}
+const sumStars = async () => {
+  const all = await fetchStars();
+  return all && Object.values(all).reduce((a, b) => a + b, 0);
+};
 
 async function fetchNuget() {
   const sums = await Promise.all(
@@ -61,17 +62,20 @@ async function fetchNuget() {
 const Num = ({ children }) => <span className="text-[#4ECDC4] tabular-nums">{children}</span>;
 
 export function MetricsStrip() {
-  const nuget = useMetric('m-nuget', fetchNuget, 6478);
-  const stars = useMetric('m-stars', fetchStars, 56);
+  // It sits below the whole hero, so nothing is fetched until someone gets there
+  const ref = useRef(null);
+  const seen = useInView(ref, { once: true });
+  const nuget = useMetric('m-nuget', fetchNuget, 12042, seen);
+  const stars = useMetric('m-stars', sumStars, 61, seen);
   const live = PROJECTS.filter((p) => p.links.live).length;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[11px] text-zinc-500 border-y border-white/10 py-2.5">
+    <div ref={ref} className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[11px] text-zinc-500 border-y border-white/10 py-2.5">
       <a
         href="https://www.nuget.org/profiles/eladser"
         target="_blank"
         rel="noopener noreferrer"
-        className="hover:text-zinc-300 transition-colors"
+        className="py-2 -my-2 hover:text-zinc-300 transition-colors"
       >
         <Num>{nuget.toLocaleString()}</Num> NuGet downloads
       </a>
@@ -84,7 +88,7 @@ export function MetricsStrip() {
         href="https://github.com/eladser"
         target="_blank"
         rel="noopener noreferrer"
-        className="hover:text-zinc-300 transition-colors"
+        className="py-2 -my-2 hover:text-zinc-300 transition-colors"
       >
         ★ <Num>{stars.toLocaleString()}</Num> on GitHub
       </a>

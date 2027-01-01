@@ -1,49 +1,44 @@
-// Fetch live star counts for the project cards. Cache aggressively (sessionStorage
-// for the tab, with a 30-min freshness window). Falls back to whatever was passed in
-// when the API errors or rate-limits.
+// Star counts for all repos from one request, shared by the project cards and the
+// metrics strip. Cached for the tab for 30 minutes.
 
 import { useEffect, useState } from 'react';
 
+const KEY = 'gh-stars';
 const TTL_MS = 30 * 60 * 1000;
-const SS_KEY = (repo) => `gh-stars:${repo}`;
+let pending = null;
 
-function readCache(repo) {
+function readCache() {
   try {
-    const raw = sessionStorage.getItem(SS_KEY(repo));
-    if (!raw) return null;
-    const { stars, ts } = JSON.parse(raw);
-    if (Date.now() - ts > TTL_MS) return null;
-    return stars;
+    const { stars, ts } = JSON.parse(sessionStorage.getItem(KEY));
+    return Date.now() - ts < TTL_MS ? stars : null;
   } catch { return null; }
 }
 
-function writeCache(repo, stars) {
-  try {
-    sessionStorage.setItem(SS_KEY(repo), JSON.stringify({ stars, ts: Date.now() }));
-  } catch { /* quota or disabled — fine */ }
+// { 'eladser/mtop': 14, ... }, or null when GitHub errors or rate-limits
+export function fetchStars() {
+  const cached = readCache();
+  if (cached) return Promise.resolve(cached);
+  pending ??= fetch('https://api.github.com/users/eladser/repos?per_page=100')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((repos) => {
+      if (!repos) return null;
+      const stars = Object.fromEntries(repos.map((r) => [r.full_name, r.stargazers_count]));
+      try { sessionStorage.setItem(KEY, JSON.stringify({ stars, ts: Date.now() })); } catch { /* quota or disabled */ }
+      return stars;
+    })
+    .catch(() => null)
+    .finally(() => { pending = null; });
+  return pending;
 }
 
-export function useGitHubStars(repo, fallback = 0) {
-  const [stars, setStars] = useState(() => readCache(repo) ?? fallback);
+export function useGitHubStars(repo) {
+  const [stars, setStars] = useState(() => readCache()?.[repo]);
 
   useEffect(() => {
-    if (!repo) return;
-    const cached = readCache(repo);
-    if (cached != null) { setStars(cached); return; }
-
-    let cancelled = false;
-    fetch(`https://api.github.com/repos/${repo}`, { headers: { Accept: 'application/vnd.github+json' } })
-      .then((r) => r.ok ? r.json() : null)
-      .then((data) => {
-        if (cancelled || !data) return;
-        const n = data.stargazers_count ?? fallback;
-        writeCache(repo, n);
-        setStars(n);
-      })
-      .catch(() => { /* swallow — fallback already set */ });
-
-    return () => { cancelled = true; };
-  }, [repo, fallback]);
+    let alive = true;
+    fetchStars().then((all) => { if (alive && all) setStars(all[repo]); });
+    return () => { alive = false; };
+  }, [repo]);
 
   return stars;
 }

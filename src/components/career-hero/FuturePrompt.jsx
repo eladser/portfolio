@@ -46,7 +46,7 @@ export function FuturePrompt({ progress, onNext }) {
           href="https://github.com/eladser"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-[#4ECDC4] transition-colors pointer-events-auto"
+          className="py-2 -my-2 hover:text-[#4ECDC4] transition-colors pointer-events-auto"
         >
           github
         </a>
@@ -55,7 +55,7 @@ export function FuturePrompt({ progress, onNext }) {
           href="https://linkedin.com/in/eladser"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-[#4ECDC4] transition-colors pointer-events-auto"
+          className="py-2 -my-2 hover:text-[#4ECDC4] transition-colors pointer-events-auto"
         >
           linkedin
         </a>

@@ -110,7 +110,7 @@ export function CareerHero3D({ scroller, onNext }) {
               href="https://github.com/eladser"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#4ECDC4] transition-colors"
+              className="py-2 -my-2 hover:text-[#4ECDC4] transition-colors"
             >
               GITHUB
             </a>
@@ -118,13 +118,13 @@ export function CareerHero3D({ scroller, onNext }) {
               href="https://linkedin.com/in/eladser"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#4ECDC4] transition-colors"
+              className="py-2 -my-2 hover:text-[#4ECDC4] transition-colors"
             >
               LINKEDIN
             </a>
             <a
               href="mailto:elad.ser@gmail.com"
-              className="hover:text-[#4ECDC4] transition-colors"
+              className="py-2 -my-2 hover:text-[#4ECDC4] transition-colors"
             >
               EMAIL
             </a>

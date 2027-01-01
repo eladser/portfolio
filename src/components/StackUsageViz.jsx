@@ -55,15 +55,15 @@ export function StackUsageViz() {
             <span className="text-zinc-500"> · {hover.year} · {hover.job} · {intensityWord(hover.intensity)} use</span>
           </div>
         ) : (
-          <div className="text-zinc-600">hover a cell</div>
+          <div className="text-zinc-600">tap or hover a cell</div>
         )}
       </div>
 
       {/* The grid */}
       <div className="overflow-x-auto pb-2 -mx-2 px-2">
-        <div className="min-w-[640px]">
+        <div>
           {/* Year header */}
-          <div className="flex items-end mb-2 pl-32 sm:pl-36">
+          <div className="flex items-end mb-2 pl-24 sm:pl-36">
             {STACK_YEARS.map((y, i) => (
               <div key={y} className="flex-1 min-w-0 text-center font-mono text-[10px] text-zinc-500">
                 {yearLabels[i].show ? y : ''}
@@ -72,7 +72,7 @@ export function StackUsageViz() {
           </div>
 
           {/* Job-boundary chapter band */}
-          <div className="flex pl-32 sm:pl-36 -mb-px h-4 relative">
+          <div className="flex pl-24 sm:pl-36 -mb-px h-4 relative">
             {STACK_YEARS.map((y, i) => {
               const job = jobForYear(y);
               const prev = i > 0 ? jobForYear(STACK_YEARS[i - 1]) : null;
@@ -92,7 +92,7 @@ export function StackUsageViz() {
             <div key={cat} className="mb-3 last:mb-0">
               {grouped[cat].map((tech) => (
                 <div key={tech.name} className="flex items-center h-6 mb-px">
-                  <div className={`w-32 sm:w-36 pr-3 text-right text-xs font-mono ${CATEGORY_COLORS[cat].text}`}>
+                  <div className={`w-24 sm:w-36 shrink-0 pr-2 sm:pr-3 text-right text-[11px] sm:text-xs whitespace-nowrap font-mono ${CATEGORY_COLORS[cat].text}`}>
                     {tech.name}
                   </div>
                   <div className="flex-1 flex">
@@ -128,7 +128,7 @@ export function StackUsageViz() {
           ))}
 
           {/* Job chapter labels under the grid */}
-          <div className="flex pl-32 sm:pl-36 mt-3">
+          <div className="flex pl-24 sm:pl-36 mt-3">
             {['Elbit', 'KLA', 'WEM'].map((label, i) => {
               const spans = [5, 6, 2]; // years per job: 2014-18, 2019-24, 2025-26
               const flex = spans[i];

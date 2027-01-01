@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { Check, Copy, Play } from 'lucide-react';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/prism-light';
+import csharp from 'react-syntax-highlighter/dist/esm/languages/prism/csharp';
+import json from 'react-syntax-highlighter/dist/esm/languages/prism/json';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+
+SyntaxHighlighter.registerLanguage('csharp', csharp);
+SyntaxHighlighter.registerLanguage('json', json);
 
 /**
  * CodeShowcase - Display code with syntax highlighting, copy functionality, and optional live demo
  *
  * Features:
- * - Syntax highlighting for C#, JavaScript, TypeScript, etc.
+ * - Syntax highlighting for C# and JSON (register more languages above)
  * - Copy to clipboard
  * - Line highlighting
  * - Optional live demo link/iframe
