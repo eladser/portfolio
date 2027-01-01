@@ -350,7 +350,7 @@ const Portfolio = () => {
     },
   };
   useHoldKey('Backquote', 3000, useCallback(() => setShowVerbose((v) => !v), []));
-  useFastScrollDetector(homeScrollRef, { heroDistance: HERO_PIN_DISTANCE, thresholdMs: 1200 },
+  useFastScrollDetector(homeScrollRef, { heroDistance: HERO_PIN_DISTANCE, thresholdMs: 2500 },
     useCallback((elapsedMs) => {
       const secs = (elapsedMs / 1000).toFixed(1);
       setInjectedTerminalLine({ type: 'error', content: `WARN: you blinked through 10 years of work in ${secs} seconds` });

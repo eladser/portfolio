@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portfolio-v7';
+const CACHE_NAME = 'portfolio-v8';
 const STATIC_ASSETS = [
   '/profile.jpg',
   '/favicon-16.png',
@@ -34,6 +34,9 @@ self.addEventListener('fetch', (e) => {
   // Never cache cross-origin requests (e.g. GitHub API) — they go straight to
   // network so live data isn't frozen in the cache between deploys.
   if (url.origin !== self.location.origin) return;
+
+  // The hero film is several MB and streams; the browser's own cache handles it.
+  if (url.pathname.endsWith('.bin')) return;
 
   // Network-first for anything carrying markup, code or styles. Navigations are matched
   // by request mode rather than by extension: a clean URL like /writing/<slug>/ has no

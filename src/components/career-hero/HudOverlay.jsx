@@ -35,10 +35,10 @@ export function HudOverlay({ chapter, index, progress }) {
   const o = useMemo(() => opacityFor(index, progress), [index, progress]);
   const yPx = (1 - o) * 14;
   // Mobile: sit low in the frame so the artifact owns the upper half instead of being
-  // covered by the chapter text. Desktop keeps the centred left column.
+  // covered by the chapter text. Landscape and desktop keep the centred left column.
   return (
     <div
-      className="absolute left-5 right-5 bottom-28 sm:left-12 sm:right-auto sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 max-w-lg font-mono pointer-events-none select-none"
+      className="absolute left-5 right-5 bottom-28 landscape:left-12 landscape:right-auto landscape:bottom-auto landscape:top-1/2 landscape:-translate-y-1/2 lg:left-12 lg:right-auto lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 max-w-lg font-mono pointer-events-none select-none"
       aria-hidden={o < 0.01}
     >
       {/* Positioning lives on the wrapper (incl. the responsive -50% centring); the

@@ -1,15 +1,11 @@
-// Pinned scroll hero. Scroll progresses through 3 real career artifacts
-// (Elbit → KLA → WEM). HUD + terminal stream sit over the artwork; nav stays above.
-//
-// This used to be an R3F canvas rendering three generated GLBs. It shipped 55.8 MB of
-// models + HDRI behind a single Suspense boundary, which meant a first-time visitor
-// stared at an empty black frame for minutes before anything appeared — and the meshes
-// carried garbled, invented branding. It's now three masked 2D product stills at
-// ~100 KB each, choreographed with the same depth-tunnel motion. 296 KB total.
+// Pinned scroll hero: one Blender-rendered camera move through three real career chapters
+// (Elbit → KLA → WEM) and an empty fourth bay. HeroFilm shows the frame for the current
+// scroll position; the text layers sit over it and read their timing from filmTimeline.
 
 import { useRef, useState, useCallback } from 'react';
 import { CAREER, HERO_PIN_DISTANCE } from '../data/career';
-import { CareerArtifact2D } from './career-hero/CareerArtifact2D';
+import { HeroFilm } from './career-hero/HeroFilm';
+import { frameAt, layerAt, timelineOpacity, yearLift } from './career-hero/filmTimeline';
 import { HudOverlay } from './career-hero/HudOverlay';
 import { TerminalStream } from './career-hero/TerminalStream';
 import { YearTicker } from './career-hero/YearTicker';
@@ -25,16 +21,12 @@ const PIN_DISTANCE = HERO_PIN_DISTANCE;
 export function CareerHero3D({ scroller, onNext }) {
   const containerRef = useRef(null);
   const progress = useScrollProgress(containerRef, { distance: PIN_DISTANCE, scroller });
-  // The first artifact is the only one that gates the "ready" state — the other two
-  // are far enough down the scroll that they stream in long before they're needed.
   const [ready, setReady] = useState(false);
-  const onFirstLoad = useCallback(() => setReady(true), []);
-
-  // Phones only: machine + year start low to clear the intro header, then rise into
-  // the top of the frame once the header is mostly faded (it's gone by p ≈ 0.14).
-  // Without this the top third of every chapter frame sat empty.
-  const k = Math.min(1, Math.max(0, (progress - 0.06) / 0.10));
-  const lift = window.innerWidth < 640 ? k * k * (3 - 2 * k) : 0;
+  const onReady = useCallback(() => setReady(true), []);
+  // While the film is still downloading, text waits with the picture instead of running ahead
+  const [loaded, setLoaded] = useState(0);
+  const frame = Math.min(frameAt(progress), loaded);
+  const at = (layer) => layerAt(layer, frame);
 
   return (
     // Outer shell reserves the pin's scroll distance from first paint. With
@@ -48,19 +40,9 @@ export function CareerHero3D({ scroller, onNext }) {
       style={{ height: '100dvh' }}
       aria-label="Three career chapters: defense, semiconductor, energy"
     >
-      {/* Artwork layer (z:1) — behind the HUD */}
+      {/* Film layer (z:1) — behind the HUD */}
       <div className="absolute inset-0 z-[1]">
-        {CAREER.map((chap, i) => (
-          <CareerArtifact2D
-            key={chap.id}
-            index={i}
-            src={`${import.meta.env.BASE_URL}${chap.image.replace(/^\//, '')}`}
-            alt={chap.imageAlt}
-            progress={progress}
-            lift={lift}
-            onLoad={i === 0 ? onFirstLoad : undefined}
-          />
-        ))}
+        <HeroFilm frame={frameAt(progress)} onReady={onReady} onFrame={setLoaded} />
       </div>
 
       {/* Loading state — a quiet line, not a spinner. Replaced the old black void. */}
@@ -74,7 +56,7 @@ export function CareerHero3D({ scroller, onNext }) {
 
       {/* Big background year ticker — behind everything except the page bg */}
       <div className="absolute inset-0 z-[0]">
-        <YearTicker chapters={CAREER} progress={progress} lift={lift} />
+        <YearTicker chapters={CAREER} progress={at('year')} lift={yearLift(frame)} />
       </div>
 
       {/* Content layer */}
@@ -83,7 +65,7 @@ export function CareerHero3D({ scroller, onNext }) {
             confused. Fades out as scroll progresses; the chapter HUD takes over. */}
         <header
           className="absolute top-16 left-5 right-5 sm:top-12 sm:left-12 sm:right-auto max-w-2xl"
-          style={{ opacity: Math.max(0, 1 - progress * 7) }}
+          style={{ opacity: Math.max(0, 1 - at('header') * 7) }}
         >
           <div className="flex items-center gap-4 sm:gap-5 mb-4 sm:mb-5">
             <picture>
@@ -149,13 +131,15 @@ export function CareerHero3D({ scroller, onNext }) {
           </div>
         </header>
 
-        <TimelineIndicator chapters={CAREER} progress={progress} />
+        <div style={{ opacity: timelineOpacity(frame) }}>
+          <TimelineIndicator chapters={CAREER} progress={at('timeline')} />
+        </div>
         {CAREER.map((chap, i) => (
-          <HudOverlay key={chap.id} chapter={chap} index={i} progress={progress} />
+          <HudOverlay key={chap.id} chapter={chap} index={i} progress={at('hud')} />
         ))}
-        <TerminalStream chapters={CAREER} progress={progress} />
-        <BridgeCaption progress={progress} />
-        <FuturePrompt progress={progress} onNext={onNext} />
+        <TerminalStream chapters={CAREER} progress={at('code')} />
+        <BridgeCaption progress={at('caption')} />
+        <FuturePrompt progress={at('future')} onNext={onNext} />
 
       </div>
     </section>

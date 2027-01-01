@@ -52,8 +52,8 @@
 
     <!-- Preload critical image for LCP -->
     <link rel="preload" as="image" href="./profile.jpg" fetchpriority="high" />
-    <!-- Preload the first hero artifact so chapter 01 paints with the JS, not after it -->
-    <link rel="preload" as="image" type="image/webp" href="./assets/hero/elbit.webp" fetchpriority="high" />
+    <!-- Preload the first hero frame so chapter 01 paints with the JS, not after it -->
+    <link rel="preload" as="image" type="image/webp" href="./assets/hero/console.webp" imagesrcset="./assets/hero/console-960.webp 960w, ./assets/hero/console.webp 1920w" imagesizes="(max-width: 640px) 320px, 1920px" fetchpriority="high" />
     <link rel="dns-prefetch" href="https://api.github.com" />
 
     <!-- Fonts -->

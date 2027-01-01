@@ -36,22 +36,7 @@ export function useScrollProgress(ref, { distance = 2400, scroller } = {}) {
         invalidateOnRefresh: true,          // re-measure on refresh, not just on first init
         // Windows mouse wheels scroll ~100px per notch — with scrub:true each notch
         // teleported progress by ~8% of the pin. The catch-up lag turns steps into glide.
-        scrub: 0.8,
-        // When the wheel stops mid-handoff, settle to the nearest edge of that handoff
-        // instead of leaving two machines half-faded. Inside the settled windows the
-        // value is returned unchanged, so slow reading-scrolls are never fought.
-        snap: {
-          snapTo: (v) => {
-            if (v > 0.30 && v < 0.50) return v < 0.40 ? 0.30 : 0.50;
-            if (v > 0.65 && v < 0.85) return v < 0.75 ? 0.65 : 0.85;
-            // WEM + HUD both half-faded, FuturePrompt not in yet — don't rest in the murk
-            if (v > 0.88 && v < 0.99) return v < 0.935 ? 0.88 : 0.99;
-            return v;
-          },
-          duration: { min: 0.25, max: 0.7 },
-          delay: 0.1,
-          ease: 'power2.out',
-        },
+        scrub: 0.5,
         onUpdate: (self) => {
           setProgress(self.progress);
           window.__hero_progress = self.progress;  // exposed for verbose easter egg
