@@ -6,7 +6,7 @@ LinkedIn: linkedin.com/in/eladser
 Location: Israel
 
 /* SITE */
-Last update: 2026/12/30
+Last update: 2027/01/01
 Standards: HTML5, CSS3, ECMAScript 2020
 Components: React, Vite, Tailwind CSS
 Fonts: Inter, JetBrains Mono, Clash Display
@@ -26,6 +26,7 @@ Seerlens - Diff, cost and CI checks for AI calls
 mtop - htop for your local AI
 onegig - 1 GB JSON files in a browser tab
 Debug Dashboard - Request, SQL and HTTP capture for ASP.NET Core
+spillway - Dig a path for the lava, in WebGPU
 .NET Tools - Browser tools for .NET work
 
 /* THANKS */

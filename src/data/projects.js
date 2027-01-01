@@ -109,6 +109,22 @@ export const PROJECTS = [
     accent: 'purple',
   },
   {
+    id: 'spillway',
+    name: 'spillway',
+    tagline: 'dig a path for the lava',
+    status: { label: 'Live', tone: 'sky' },
+    description:
+      "A volcano in a browser tab. Drag on the slope to dig and the lava goes where you dug; lead it past a dead tree and the tree catches fire. The rock, smoke, sky and sound are all made in code, so the whole thing is one 89 KB HTML file written in raw WebGPU, with no libraries, models or textures. It picks a quality level for your graphics card, and browsers without WebGPU play a recording.",
+    tags: ['WebGPU', 'WGSL', 'simulation', 'Web Audio'],
+    links: {
+      live: 'https://spillway.eladser.dev',
+      source: 'https://github.com/eladser/spillway',
+    },
+    githubRepo: 'eladser/spillway',
+    fallbackStars: 0,
+    accent: 'sky',
+  },
+  {
     id: 'simpleconfigdiff',
     name: 'SimpleConfigDiff',
     tagline: 'diff configs by structure, not lines',
