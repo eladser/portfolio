@@ -1,58 +1,53 @@
-// Pin a target element via GSAP ScrollTrigger and expose 0..1 progress through the pin.
-// scrub:true means progress tracks scroll smoothly, no rAF debounce of our own needed.
+// 0..1 progress through the hero's pinned stretch. The pin itself is CSS `position: sticky`
+// (see CareerHero3D): a pin done in JS lands a frame after Chrome has already scrolled the
+// page, and the whole hero flashes one wheel step out of place.
 
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useState } from 'react';
 
-gsap.registerPlugin(ScrollTrigger);
+// Mouse wheels move the page ~100px per notch, which is 7 film frames at once. Two
+// followers in a row turn those steps into one glide, without a jolt at each notch.
+const GLIDE_MS = 70;
 
-export function useScrollProgress(ref, { distance = 2400, scroller } = {}) {
+export function useScrollProgress(ref, { distance, scroller }) {
   const [progress, setProgress] = useState(0);
-  const stRef = useRef(null);
 
   useEffect(() => {
-    if (!ref.current) return;
-    const scrollerEl = (scroller && scroller.current) || undefined;
-    // Create on the next frame, not after 400ms. The old defer existed because the home
-    // wrapper animated a transform on mount and ScrollTrigger measured against stale
-    // layout (first scroll bounced every tick). That wrapper animates opacity only now,
-    // so the wait is obsolete — and it was actively harmful: `pin` restructures the DOM
-    // (pin-spacer + transform), so firing it 400ms in landed inside the CLS window and
-    // shifted the hero by ~0.3 on any run where it beat the measurement cutoff.
-    let st;
-    const initTimer = requestAnimationFrame(() => {
-      st = ScrollTrigger.create({
-        trigger: ref.current,
-        scroller: scrollerEl,               // tie to the SPA's home-view scroll container
-        start: 'top top',
-        end: `+=${distance}`,
-        pin: true,
-        // The hero shell already reserves `distance` of page height, so ScrollTrigger
-        // must NOT add its own spacer — inserting one after first paint is a layout shift.
-        pinSpacing: false,
-        pinType: 'transform',               // explicit — required for non-window scrollers
-        anticipatePin: 1,                   // avoid the engagement jump on first pin
-        invalidateOnRefresh: true,          // re-measure on refresh, not just on first init
-        // Windows mouse wheels scroll ~100px per notch — with scrub:true each notch
-        // teleported progress by ~8% of the pin. The catch-up lag turns steps into glide.
-        scrub: 0.5,
-        onUpdate: (self) => {
-          setProgress(self.progress);
-          window.__hero_progress = self.progress;  // exposed for verbose easter egg
-        },
-      });
-      stRef.current = st;
-    });
-    // WEM lesson: layout shifts after fonts/images load → ScrollTrigger caches wrong start.
-    const onLoad = () => ScrollTrigger.refresh();
-    window.addEventListener('load', onLoad);
-    const t = setTimeout(() => ScrollTrigger.refresh(), 1200);
+    const sc = scroller.current;
+    const shell = ref.current;
+    let raf = 0, then = 0, mid = 0, now = 0;
+
+    const target = () => {
+      const px = sc.getBoundingClientRect().top - shell.getBoundingClientRect().top;
+      return Math.min(1, Math.max(0, px / distance));
+    };
+    const show = (p) => {
+      now = p;
+      setProgress(p);
+      window.__hero_progress = p;  // for the verbose easter egg
+    };
+    const step = (t) => {
+      const goal = target();
+      const k = 1 - Math.exp(-Math.max(0, t - then) / GLIDE_MS);
+      then = t;
+      mid += (goal - mid) * k;
+      const p = now + (mid - now) * k;
+      const done = Math.abs(goal - p) * distance < 0.5 && Math.abs(goal - mid) * distance < 0.5;
+      if (done) mid = goal;
+      show(done ? goal : p);
+      raf = done ? 0 : requestAnimationFrame(step);
+    };
+    const onScroll = () => {
+      if (raf) return;
+      then = performance.now();
+      raf = requestAnimationFrame(step);
+    };
+
+    mid = target();
+    show(mid);
+    sc.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('load', onLoad);
-      cancelAnimationFrame(initTimer);
-      clearTimeout(t);
-      if (st) st.kill();
+      sc.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
     };
   }, [ref, distance, scroller]);
 

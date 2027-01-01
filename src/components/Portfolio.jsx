@@ -380,7 +380,7 @@ const Portfolio = () => {
                     elad.ser@gmail.com
                   </a>
                   <span aria-hidden="true">&middot;</span>
-                  <span>react + vite + gsap</span>
+                  <span>react + vite + webcodecs</span>
                 </div>
               </footer>
           </m.div>
