@@ -14,13 +14,11 @@ import { BridgeCaption } from './career-hero/BridgeCaption';
 import { FuturePrompt } from './career-hero/FuturePrompt';
 import { useScrollProgress } from './career-hero/useScrollProgress';
 
-// Also reserved as real page height below, so ScrollTrigger's pin doesn't have to
-// insert a spacer after first paint.
 const PIN_DISTANCE = HERO_PIN_DISTANCE;
 
 export function CareerHero3D({ scroller, onNext }) {
-  const containerRef = useRef(null);
-  const progress = useScrollProgress(containerRef, { distance: PIN_DISTANCE, scroller });
+  const shellRef = useRef(null);
+  const progress = useScrollProgress(shellRef, { distance: PIN_DISTANCE, scroller });
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
   // While the film is still downloading, text waits with the picture instead of running ahead
@@ -29,14 +27,10 @@ export function CareerHero3D({ scroller, onNext }) {
   const at = (layer) => layerAt(layer, frame);
 
   return (
-    // Outer shell reserves the pin's scroll distance from first paint. With
-    // pinSpacing:false, ScrollTrigger then only switches the section to fixed/transform
-    // and never touches document flow — on a real network the hero chunk mounts after
-    // first paint, so a spacer inserted at that moment registered as a ~0.3 CLS.
-    <div style={{ height: `calc(100dvh + ${PIN_DISTANCE}px)` }}>
+    // The shell is the pinned stretch: the section sticks to the top until it runs out
+    <div ref={shellRef} style={{ height: `calc(100dvh + ${PIN_DISTANCE}px)` }}>
     <section
-      ref={containerRef}
-      className="relative w-full overflow-hidden bg-[#0a0a0a]"
+      className="sticky top-0 w-full overflow-hidden bg-[#0a0a0a]"
       style={{ height: '100dvh' }}
       aria-label="Three career chapters: defense, semiconductor, energy"
     >

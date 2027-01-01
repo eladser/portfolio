@@ -7,11 +7,8 @@ Home is a scroll-driven 3D walk through three career chapters: Elbit (defense si
 ## Stack
 
 - React 18 + Vite + Tailwind 3
-- `@react-three/fiber` + `drei` + `three` for the hero
-- `gsap` + `ScrollTrigger` (pinned scroller, scrub mode)
+- WebCodecs + WebGL for the hero, a film rendered in Blender
 - `framer-motion` for everything outside the hero
-- GLBs from Tripo3D, Draco-compressed via `gltf-transform`
-- HDRI from polyhaven (`studio_small_03_1k.hdr`)
 
 ## Run
 
@@ -78,9 +75,7 @@ public/
 
 ## Notes to future me
 
-Hero scroll uses GSAP ScrollTrigger with a custom scroller (the home view's overflow container, not `window`). If you remove `pinType: 'transform'` or `anticipatePin: 1` from `useScrollProgress`, it jitters on first scroll. Leave them in.
-
-Don't try to split `three` / `r3f` / `gsap` via Vite `manualChunks`. The `id.includes('react')` match is greedy and grabs R3F internals at paths like `@react-three/fiber/dist/...`. They end up in the React chunk and run before React is initialized, so you get `Cannot read properties of undefined (reading 'useLayoutEffect')` in prod. Dev works fine which makes it fun. Auto-chunking is already correct.
+The hero is pinned with `position: sticky`. Don't pin it from JS: Chrome scrolls on another thread, so the correction lands a frame late and the hero flashes one wheel step out of place. `useScrollProgress` turns wheel steps into a glide. Test scrolling with real wheel input; setting `scrollTop` from a script hides both problems.
 
 `prefers-reduced-motion` skips the hero and renders `CareerHeroStatic`. Gate is in `hooks/useEnable3D.js`.
 
